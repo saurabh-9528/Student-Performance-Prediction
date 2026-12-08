@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <h2>{{ "%.1f"|format(record.predicted_score) }}</h2>
+                <div class="text-muted small">Predicted Final Score (0&ndash;100)</div>
+
+                <div class="my-4">
+                    {% set rc = record.risk_level %}
+                    {% set badge = rc == 'At-Risk' ? 'danger' : (rc == 'High Performer' ? 'success' : 'warning') %}
+                    {% set icon = rc == 'At-Risk' ? 'fa-triangle-exclamation' : (rc == 'High Performer' ? 'fa-star' : 'fa-circle') %}
+                    <span class="badge bg-{{ badge }} p-3 fs-5 d-inline-block">
+                        <i class="fas {{ icon }} me-2"></i>{{ record.risk_level }}
+                    </span>
+                </div>
+
+                {% if record.explanation %}
+                <div class="card mb-4">
+                    <div class="card-header"><i class="fas fa-lightbulb me-2"></i>Top Contributing Factors</div>
+                    <div class="card-body">
+                        <ul class="list-unstyled small">
+                            {% for f in record.explanation %}
+                            <li><i class="fas fa-check-circle text-success me-2"></i>{{ f }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+
+                <a href="/" class="btn btn-primary">Predict Another Student</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

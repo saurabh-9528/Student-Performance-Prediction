@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Single Student Prediction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Enter Student Metrics</h5>
+            </div>
+            <div class="card-body">
+                <form id="predictionForm" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required">Attendance Percentage (%)</label>
+                            <input type="number" class="form-control" name="Attendance Percentage" id="Attendance Percentage"
+                                   min="0" max="100" step="0.1" value="75" required>
+                            <div class="form-text">0 to 100</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Study Hours per Week (hrs)</label>
+                            <input type="number" class="form-control" name="Study Hours per Week" id="Study Hours per Week"
+                                   min="0" max="40" step="0.5" value="15" required>
+                            <div class="form-text">0 to 40</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Previous Exam Score</label>
+                            <input type="number" class="form-control" name="Previous Exam Score" id="Previous Exam Score"
+                                   min="0" max="100" step="0.1" value="70" required>
+                            <div class="form-text">0 to 100</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Assignments Completed (%)</label>
+                            <input type="number" class="form-control" name="Assignments Completed (%)" id="Assignments Completed (%)"
+                                   min="0" max="100" step="0.1" value="75" required>
+                            <div class="form-text">0 to 100</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Sleep Hours per Night (hrs)</label>
+                            <input type="number" class="form-control" name="Sleep Hours per Night" id="Sleep Hours per Night"
+                                   min="4" max="12" step="0.5" value="7" required>
+                            <div class="form-text">4 to 12</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Extracurricular Activities</label>
+                            <select class="form-select" name="Extracurricular Activities" id="Extracurricular Activities">
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Internet Access at Home</label>
+                            <select class="form-select" name="Internet Access at Home" id="Internet Access at Home">
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="button" class="btn btn-primary btn-lg" id="predictBtn">
+                            <i class="fas fa-calculator me-2"></i>Predict Performance
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Result area (injected via JS) -->
+        <div id="resultContainer" class="mt-4"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const form = document.getElementById('predictionForm');
+const btn = document.getElementById('predictBtn');
+const container = document.getElementById('resultContainer');
+
+btn.addEventListener('click', async () => {
+    const formData = new FormData(form);
+    const data = {};
+    for (let [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Predicting...';
+    btn.disabled = true;
+    container.innerHTML = '';
+
+    try {
+        const res = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+
+        if (!res.ok) {
+            container.innerHTML = `<div class="alert alert-danger">Error: ${result.error || 'Prediction failed'}</div>`;
+            return;
+        }
+
+        const riskClass = result.risk_level === 'At-Risk' ? 'danger' :
+                          result.risk_level === 'High Performer' ? 'success' : 'warning';
+        const riskIcon = result.risk_level === 'At-Risk' ? 'fa-triangle-exclamation' :
+                         result.risk_level === 'High Performer' ? 'fa-star' : 'fa-circle';
+
+        let factorsHtml = '';
+        if (result.explanation && result.explanation.length) {
+            factorsHtml = `
+                <div class="card mb-3">
+                    <div class="card-header"><i class="fas fa-lightbulb me-2"></i>Top Contributing Factors</div>
+                    <div class="card-body">
+                        <ul class="list-unstyled small">
+                            ${result.explanation.map(f => `<li><i class="fas fa-check-circle text-success me-2"></i>${f}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="card shadow result-card animate__animated animate__fadeIn">
+                <div class="card-body text-center">
+                    <h2 class="mb-1">${result.predicted_score.toFixed(1)}</h2>
+                    <div class="text-muted small">Predicted Final Score (0&ndash;100)</div>
+
+                    <div class="my-3">
+                        <span class="badge bg-${riskClass} p-3 fs-6 d-inline-block">
+                            <i class="fas ${riskIcon} me-1"></i>${result.risk_level}
+                        </span>
+                    </div>
+
+                    ${factorsHtml}
+
+                    <div class="mt-3">
+                        <a href="/" class="btn btn-outline-primary">Predict Another Student</a>
+                    </div>
+                </div>
+            </div>
+        `;
+    } catch (err) {
+        container.innerHTML = `<div class="alert alert-danger">Prediction request failed.</div>`;
+    } finally {
+        btn.innerHTML = '<i class="fas fa-calculator me-2"></i>Predict Performance';
+        btn.disabled = false;
+    }
+});
+</script>
+{% endblock %}

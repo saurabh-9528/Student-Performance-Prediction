@@ -16,7 +16,7 @@ Predict a student's `Final Score` (continuous, 0–100) from tabular academic an
 - **Not validated future-examination prediction:** The current prototype uses concurrent features and concurrent `Final Score`. Features and target are generated simultaneously in `generate_data.py`; there is no verified temporal separation between feature collection and target examination.
 - **Not real-world validated:** The dataset is synthetically generated. Model metrics on synthetic data do not establish real-world predictive validity.
 - **Not causal:** Feature importance is global model-level importance (`RandomForestRegressor.feature_importances_`), not per-student local attribution. It does not establish causality.
-- **Not production-ready:** The Flask built-in development server is used (`debug=False`, `host="127.0.0.1"`, `port=5000`); no authentication, authorization, containerization, or cloud deployment exists. Live Flask startup against a real `model/v2/CURRENT` pointer remains unverified while V2 activation is deferred.
+- **Not production-ready:** The Flask built-in development server is used locally (`debug=False`, `host="127.0.0.1"`, `port=5000`); no authentication, authorization, containerization, or cloud deployment exists. Local V2 prototype activation (`P8-T01`) and local HTTP smoke verification (`7/7` endpoints) are complete, while production deployment and real-world validation remain NOT PERFORMED.
 
 ## Existing Synthetic-Data Methodology
 
@@ -98,11 +98,12 @@ Evaluated in-memory on `data/student_data.csv` (3,000 synthetic records, 80/20 s
 - Risk thresholds (>=80 / 60–79 / <60) are provisional operational thresholds, not validated educational standards
 - Explainability is based on global feature importance and heuristic descriptions when valid genuine importances exist; not local SHAP/LIME attribution or causal explanation
 - Prediction history is in-memory per Flask app instance and does not survive application restart
-- V2 generation `20261208T183906Z-04c93455-870c5601` is staged under `model/v2/generations/` and strictly verified, while `model/v2/CURRENT` remains absent (activation deferred by Founder decision) and legacy `model/model.joblib` remains preserved; live `CURRENT`-based Flask startup is unverified
-- Only one V2 generation exists; multi-generation rollback via `CURRENT` has not been demonstrated on disk
+- V2 generation `20261208T183906Z-04c93455-870c5601` is active via `model/v2/CURRENT` (`P8-T01`: `strict=True` post-activation load passed; V2 `model.joblib` SHA-256 `383E9B65...`; `model_manifest.json` SHA-256 `5E9EE12F...`), while legacy `model/model.joblib` remains preserved untouched (`0B531E1B...`)
+- Local Flask smoke verification (`P8-T01`) passed `7/7` HTTP checks (`GET /` 200, `GET /batch` 200, `POST /predict` valid `200` [`79.2`, `"Average"`, 3 genuine factors] & invalid `150%` `400`, `GET /dashboard` 200, `POST /batch_predict` 200, `GET /download_results` 200) on `127.0.0.1` with `debug=False` and an ephemeral in-memory `FLASK_SECRET_KEY`; initial inline harness exit-code-1 was traced to PowerShell `\"` quoting, not application code
+- Only one V2 generation exists; multi-generation rollback via `CURRENT` is unavailable on disk
 - `FLASK_SECRET_KEY` is required for `create_app()`; `joblib.load()` requires a trusted artifact source (SHA-256/manifest checks do not defend against dual replacement of artifact + manifest), and activation assumes a single writer
 - No model monitoring, drift detection, or automated retraining triggers exist (planned for Phase 8)
-- Automated pytest suite stands at `227 passed, 0 failed, 2 skipped` (2 Windows symlink-escape tests skipped due to OS privilege restrictions)
+- Automated pytest suite baseline (not re-run in P8-T01–P8-T03) stands at `227 passed, 0 failed, 2 skipped` (2 Windows symlink-escape tests skipped due to OS privilege restrictions)
 
 ## Bias, Privacy, and Responsible-Use Considerations
 

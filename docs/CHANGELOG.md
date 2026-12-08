@@ -19,7 +19,24 @@
 - Updated `docs/ARCHITECTURE.md`: regression-only training pipeline per FD-01; comprehensive evaluation metrics per FD-02; stratified 80/20 split with temporary risk-band labels per FD-03; precomputed CV split indices for RandomizedSearchCV per FD-04; corrected data flow diagrams; corrected ML Architecture Review table
 - Updated `docs/CLAUDE.md`: testing/validation expectations per FD-02
 
-### Phase 6 — Flask Integration & V2 Artifact Activation (closed with conditions — activation deferred)
+### Phase 8 — Post-Activation Verification & Monitoring (in progress)
+- **P8-T03 — Post-Activation Documentation Synchronization (in progress):**
+  - Synchronized `README.md`, `docs/TASKS.md`, `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/PRD.md`, `docs/CLAUDE.md`, and `docs/ML_MODEL_CARD.md` with the verified post-activation V2 prototype state (`20261208T183906Z-04c93455-870c5601`), P8-T01 smoke-test evidence, and P8-T02 audit findings
+- **P8-T02 — Post-Activation Stability & Documentation Audit (complete; PASS WITH CONDITIONS):**
+  - Confirmed `model/v2/CURRENT` -> `20261208T183906Z-04c93455-870c5601`, `strict=True` load, and all protected hashes unchanged; traced initial P8-T01 exit-code-1 to PowerShell `\"` inline quoting (not application code) and cataloged pre-activation doc updates
+- **P8-T01 — Controlled V2 Prototype Activation & Live Smoke Verification (complete; ACTIVATION AND SMOKE TEST PASS):**
+  - Activated V2 generation `20261208T183906Z-04c93455-870c5601` via `activate_artifact_generation("model/v2", "20261208T183906Z-04c93455-870c5601")`, creating `model/v2/CURRENT` (`strict=True` post-activation load passed; V1 `model/model.joblib` untouched)
+  - Started Flask locally via `create_app()` (`127.0.0.1`, `debug=False`, ephemeral in-memory `FLASK_SECRET_KEY`), passed `7/7` HTTP smoke tests (`GET /` 200, `GET /batch` 200, `POST /predict` valid JSON 200 [`79.2`, `"Average"`, 3 genuine factors], `POST /predict` invalid attendance `150%` 400, `GET /dashboard` 200, `POST /batch_predict` 200, `GET /download_results` 200), and cleanly shut down the server (production deployment and real-world validation remain NOT PERFORMED)
+
+### Phase 7 — Documentation & Release Hygiene (complete)
+- **P7-T08 / P7-T09 / P7-T10 — Push Readiness, GitHub Push & Post-Push Audit (complete):**
+  - Audited remote ancestry (`1` ahead, `0` behind), pushed `83ed95fcce3515a12e542e5587556f8d545d535c` to `origin/main` (`ba347d5..83ed95f`), and verified post-push repository and artifact integrity (`POST-PUSH AUDIT PASS`; `docs/DECISIONS.md` untracked and untouched)
+- **P7-T05 / P7-T06 / P7-T07 — Release Candidate Audit, Selective Staging & Commit (complete):**
+  - Audited release manifest, selectively staged `31` approved files (excluding `docs/DECISIONS.md`, `model/`, `data/`), and created commit `83ed95fcce3515a12e542e5587556f8d545d535c` (`feat: complete student performance prediction V2 pipeline`)
+- **P7-T01 / P7-T02 / P7-T03 / P7-T03-C1 / P7-T04 / P7-T04-C1 / C2 / C3 — Documentation & `.gitignore` Hygiene (complete):**
+  - Synchronized `docs/*.md` and `README.md` with Phase 6 state, hardened `.gitignore` (`model/v2/`, `data/*.csv`, `.pytest_cache/`, `.coverage*`, `htmlcov/`, `*.log`, `*.db`, `*.sqlite*`, `.env.*`, `!.env.example`), and resolved all audit findings
+
+### Phase 6 — Flask Integration & V2 Artifact Activation (closed with conditions — activation initially deferred, later completed in P8-T01)
 - **P6-T06 — Phase 6 Final Closure Audit (complete):**
   - Formally closed Phase 6 with conditions (`PHASE 6 CLOSED WITH CONDITIONS — ACTIVATION DEFERRED`)
   - Preserved staged V2 generation `20261208T183906Z-04c93455-870c5601` with `model/v2/CURRENT` absent per Founder decision; live `CURRENT`-based Flask startup remains unverified until activation is authorized

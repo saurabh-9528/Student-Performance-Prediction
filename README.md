@@ -17,7 +17,7 @@ student-performance-prediction/
 │   └── student_data.csv        # Synthetic training dataset (3,000 records)
 ├── model/
 │   ├── model.joblib            # Legacy V1 artifact (preserved untouched)
-│   └── v2/                     # V2 generation root (generations/<gen_id>/; CURRENT absent)
+│   └── v2/                     # V2 generation root (CURRENT -> 20261208T183906Z-04c93455-870c5601)
 ├── tests/                      # Automated pytest suite
 ├── templates/
 │   ├── base.html               # Base layout (Bootstrap 5)
@@ -46,9 +46,12 @@ student-performance-prediction/
 - **Analytics Dashboard** — per-instance in-memory KPI cards, score-distribution histogram, attendance-vs-score scatter, risk breakdown donut chart
 - Fully responsive UI (Bootstrap 5) on desktop and mobile
 
-## Prototype Evaluation & Limitations (Synthetic Data Only)
+## Prototype Evaluation, Activation & Limitations (Synthetic Data Only)
 
-**Current Artifact State:** V2 generation `20261208T183906Z-04c93455-870c5601` is staged under `model/v2/generations/` and strictly verified, while `model/v2/CURRENT` is **currently absent** (activation deferred by Founder decision). Legacy `model/model.joblib` (V1) remains preserved.
+**Current Artifact State (Local Prototype Activated — Not Production Deployment):**
+- **Active V2 generation:** `20261208T183906Z-04c93455-870c5601` (`model/v2/CURRENT` exists and points to this sole V2 generation; `strict=True` loading succeeded post-activation).
+- **Hashes:** V2 `model.joblib` SHA-256 `383E9B65C4A77C7B90010016E9BBC59F6ACDCFE65C680E8EC1A34E5430136DE3`; V2 `model_manifest.json` SHA-256 `5E9EE12FDBE48BA371E865CD6CCB319365D066F3E905A6FC8B10B75FB999A72D`; legacy V1 `model/model.joblib` preserved untouched (`0B531E1BC9035CFC29CFE9D21CE5D125C2CB34F3AC45AD321BAE50C7559BC05A`).
+- **Status distinction:** Local V2 prototype activation (`P8-T01`) and local Flask smoke verification (`7/7` HTTP endpoints passed on `127.0.0.1` with `debug=False`) are **COMPLETE**; production deployment, real-world validation, and real student data integration are **NOT PERFORMED**.
 
 **Synthetic-Data Candidate Metrics (`data/student_data.csv`, controlled candidate run):**
 
@@ -67,7 +70,9 @@ student-performance-prediction/
 - **Synthetic-only provenance (`real_world_valid=False`):** `data/student_data.csv` is synthetically generated (`generate_data.py`). These metrics evaluate the synthetic prototype only and **do not establish real-world predictive validity**.
 - **FD-05 Real-Data Governance:** Authorized, properly labeled real student data is required for real-world validation and requires institutional authorization, appropriate consent, privacy protection, and anonymization. Synthetic and real datasets must not be combined without validation.
 - **Model limitations:** Derived At-Risk recall (`~76.58%`) and the train-test R² generalization gap (`~0.0947`) remain limitations to monitor.
+- **Operational & artifact boundaries:** Only one V2 generation exists (previous-generation rollback is unavailable), activation assumes a single writer, and `joblib.load()` requires a trusted artifact source.
 - **Automated test baseline (latest reported):** `227 passed, 0 failed, 2 skipped` (`python -m pytest -v`, with 2 Windows symlink-escape tests skipped due to OS privilege restrictions).
+- **Local HTTP smoke-test verification (P8-T01, `7/7` passed):** `GET /` (200), `GET /batch` (200), `POST /predict` valid JSON (200; sample score `79.2`, risk `"Average"`, 3 genuine contributing factors), `POST /predict` invalid attendance `150%` (400), `GET /dashboard` (200), `POST /batch_predict` (200), and `GET /download_results` (200), run on `127.0.0.1` with `debug=False` and an ephemeral in-memory `FLASK_SECRET_KEY`.
 
 ## Quick Start
 
@@ -97,14 +102,12 @@ python train_model.py --mode persist
 ```
 Candidate training (`train_candidate()`), V2 persistence (`persist_v2_model()`), and activation (`activate_artifact_generation()`) are separate steps.
 
-### 4. Run the web app (requires active `model/v2/CURRENT`)
-`create_app()` loads V2 artifacts only and **fails closed** (`ArtifactValidationError`) if `model/v2/CURRENT` is missing or invalid (there is no V1 fallback or automatic recovery). Because `model/v2/CURRENT` is currently absent while V2 activation is deferred, the app cannot start against the staged generation alone without explicit activation, and live `CURRENT`-based startup remains unverified.
-
-Once `FLASK_SECRET_KEY` is set and a V2 generation is explicitly activated:
+### 4. Run the web app locally (requires `FLASK_SECRET_KEY` and active `model/v2/CURRENT`)
+`create_app()` loads V2 artifacts only and **fails closed** (`ArtifactValidationError`) if `model/v2/CURRENT` is missing or invalid (there is no V1 fallback or automatic recovery). With `model/v2/CURRENT` now pointing to `20261208T183906Z-04c93455-870c5601` and `FLASK_SECRET_KEY` set in the process environment:
 ```bash
 python app.py
 ```
-Then open: **http://127.0.0.1:5000/**
+Then open: **http://127.0.0.1:5000/** (`debug=False`, local `127.0.0.1` prototype only — not a production deployment).
 
 ### 5. Run the test suite
 ```bash

@@ -4,7 +4,7 @@
 
 **Product:** Student Performance Prediction  
 **Purpose:** Predict a student's final exam score / performance level from tabular student data so educators can identify at-risk students early and intervene.  
-**Status:** Phases 3–6 complete (`Phase 6: CLOSED WITH CONDITIONS — ACTIVATION DEFERRED`); Phase 7 (Documentation & Release Hygiene) in progress. `app.py` uses `create_app()` with V2-only loading (`model/v2/`); V2 generation `20261208T183906Z-04c93455-870c5601` is staged and strictly verified while `model/v2/CURRENT` remains absent (activation deferred by Founder decision), and legacy `model/model.joblib` (V1) remains preserved.
+**Status:** Phase 5 complete; Phase 6 closed with conditions; Phase 7 complete (`P7-T01`–`P7-T10`, commit `83ed95f` pushed to `origin/main`); Phase 8 in progress (`P8-T01` local V2 prototype activation & `7/7` HTTP smoke tests passed; `P8-T02` audit passed with conditions; `P8-T03` in progress). `app.py` (`create_app()`) loads active V2 generation `20261208T183906Z-04c93455-870c5601` via `model/v2/CURRENT`, legacy `model/model.joblib` (V1) remains preserved, and **production deployment, real-world validation, and real student data integration remain NOT PERFORMED** (`real_world_valid=False`, FD-05).
 
 ## 2. Problem Statement
 

@@ -1,8 +1,11 @@
 # TASKS — Student Performance Prediction
 
 ## Status
-**Phase 7 — Documentation & Release Hygiene** (P7-T01 read-only audit complete; P7-T02 documentation corrections in progress).  
-**Phase 6 — Flask Integration & V2 Artifact Activation:** `CLOSED WITH CONDITIONS — ACTIVATION DEFERRED`. V2 generation `20261208T183906Z-04c93455-870c5601` is staged under `model/v2/generations/` and strictly verified, `model/v2/CURRENT` is absent (V2 not activated), and legacy `model/model.joblib` (V1) remains preserved.
+- **Phase 5 — Model Artifact Versioning:** `COMPLETE` (accepted by Founder).
+- **Phase 6 — Flask Integration & V2 Artifact Activation:** `CLOSED WITH CONDITIONS` (initial V2 activation was deferred at Phase 6 closure, then executed in `P8-T01`).
+- **Phase 7 — Documentation & Release Hygiene:** `COMPLETE` (`P7-T01` through `P7-T10`; commit `83ed95fcce3515a12e542e5587556f8d545d535c` pushed to `origin/main`).
+- **Phase 8 — Post-Activation Verification & Monitoring:** `IN PROGRESS` (`P8-T01` `ACTIVATION AND SMOKE TEST PASS`; `P8-T02` `PASS WITH CONDITIONS`; `P8-T03` `COMPLETE`; `P8-T04` `COMPLETE`; `P8-T05` `IN PROGRESS` — final documentation and release-readiness review awaiting formal acceptance).
+- **Active V2 Prototype State:** `model/v2/CURRENT` exists and points to `20261208T183906Z-04c93455-870c5601` (sole V2 generation; `strict=True` load verified). Legacy `model/model.joblib` (V1) remains preserved untouched. Local prototype activation is **not** production deployment or real-world validation.
 
 ---
 
@@ -117,13 +120,21 @@
   - [x] P6-T04-T05B — Controlled V2 Artifact Generation (persisted single generation `20261208T183906Z-04c93455-870c5601` via `activate=False` without `CURRENT`; identified `strict=True` schema mismatch)
   - [x] P6-T04-T05C — Strict Bundle Schema Compatibility Fix (`OPTIONAL_BUNDLE_KEYS` + `validate_feature_importances()` + `validate_synthetic_prototype_evaluation()` in `model_artifact.py`; 32 tests in `tests/test_strict_bundle_schema.py`; `20261208T183906Z-04c93455-870c5601` passed `strict=True` load)
   - [x] P6-T04-T05D — V2 Persistence Test Isolation Correction (`_snapshot_tree()` isolation in `tests/test_training_v2_persistence.py`; `227 passed, 0 failed, 2 skipped` full suite)
-  - [x] P6-T05-T06 — V2 Activation Readiness Audit (`ACTIVATION READY WITH CONDITIONS`; live `CURRENT` startup unverified while activation deferred)
-  - [x] P6-T06 — Phase 6 Final Closure Audit (`PHASE 6 CLOSED WITH CONDITIONS — ACTIVATION DEFERRED`; `model/v2/CURRENT` remains absent per Founder decision)
-- [ ] Phase 7 — Documentation & Release Hygiene (in progress)
-  - [x] P7-T01 — Documentation Synchronization Audit (strictly read-only audit complete)
-  - [ ] P7-T02 — Controlled Documentation Corrections (current task; pending final verification)
-- [ ] Phase 8 — Monitoring and Drift Strategy (deferred)
-- [ ] Deferred Activation / Real-Data Validation — Explicit `activate_artifact_generation("model/v2", "20261208T183906Z-04c93455-870c5601")` + live `CURRENT` Flask smoke check, and FD-05 real labeled student data collection & re-evaluation (pending separate Founder authorization)
+  - [x] P6-T05-T06 — V2 Activation Readiness Audit (`ACTIVATION READY WITH CONDITIONS`)
+  - [x] P6-T06 — Phase 6 Final Closure Audit (`CLOSED WITH CONDITIONS`; activation initially deferred at Phase 6 close and later completed in `P8-T01`)
+- [x] Phase 7 — Documentation & Release Hygiene (`COMPLETE`, `P7-T01`–`P7-T10`)
+  - [x] P7-T01 — Documentation Synchronization Audit
+  - [x] P7-T02 — Controlled Documentation Corrections
+  - [x] P7-T03 / P7-T03-C1 — Documentation Integrity Audit & Minor Corrections
+  - [x] P7-T04 / P7-T04-C1 / C2 / C3 — Release Readiness Audit, `.gitignore` Hardening & `README.md` Synchronization
+  - [x] P7-T05 / P7-T06 / P7-T07 / P7-T08 / P7-T09 / P7-T10 — Release Candidate Audit, Selective Staging (31 files), Commit (`83ed95f`), Push to `origin/main`, & Post-Push Audit
+- [ ] Phase 8 — Post-Activation Verification & Monitoring (`IN PROGRESS`)
+  - [x] P8-T01 — Controlled V2 Prototype Activation & Live Smoke Verification (`ACTIVATION AND SMOKE TEST PASS`; `model/v2/CURRENT` -> `20261208T183906Z-04c93455-870c5601`; `7/7` local HTTP smoke tests passed on `127.0.0.1` with `debug=False`)
+  - [x] P8-T02 — Post-Activation Stability & Documentation Audit (`PASS WITH CONDITIONS`; initial P8-T01 exit-code-1 traced to PowerShell `\"` inline quoting, not app code)
+  - [x] P8-T03 — Post-Activation Documentation Synchronization (COMPLETE)
+  - [x] P8-T04 — Post-Documentation Integrity & Cross-Reference Audit — COMPLETE (initial P8-T04 audit execution exited with code 1 [precise cause not established in the supplied report]; subsequent audit execution completed and returned `PASS` with zero critical, high, medium, or low severity documentation defects and two informational observations: P8-T03 awaiting Founder acceptance at audit time, and historical Phase 5 `model/model_manifest.json` references retained as historical records)
+  - [ ] Model monitoring, drift detection, and multi-generation rollback validation (deferred)
+  - [ ] FD-05 real labeled student data collection, consent/privacy review, and real-world validation (deferred; pending Founder authorization)
 
 ---
 
@@ -135,4 +146,4 @@
 - Founder decisions FD-01 to FD-05 are approved and must not be changed without re-approval.
 - FD-06 is NOT approved.
 - Synthetic-data validity limitation: `data/student_data.csv` is synthetically generated and cannot establish real-world predictive validity (FD-05).
-- Staged V2 state: Generation `20261208T183906Z-04c93455-870c5601` is staged under `model/v2/generations/` and verified with `strict=True`, while `model/v2/CURRENT` remains absent (activation deferred by Founder decision) and legacy `model/model.joblib` remains preserved.
+- Active V2 prototype state: `model/v2/CURRENT` points to `20261208T183906Z-04c93455-870c5601` (sole V2 generation; `strict=True` verified; `7/7` P8-T01 local HTTP smoke tests passed), legacy `model/model.joblib` remains preserved, and production deployment / real-world validation are NOT performed.

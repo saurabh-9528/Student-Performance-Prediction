@@ -6,7 +6,7 @@ This file guides how you (the AI coding agent) should work in this repository. R
 
 - **Project:** Student Performance Prediction — predicts a student's final score / risk level from tabular student data.
 - **Stack:** Python 3.10+, Flask, scikit-learn, pandas/numpy, Jinja2 templates, vanilla CSS/JS, Bootstrap 5 (CDN), Chart.js (CDN).
-- **Phase:** Phase 6 (`CLOSED WITH CONDITIONS — ACTIVATION DEFERRED`); Phase 7 (Documentation & Release Hygiene) in progress. V2 generation `20261208T183906Z-04c93455-870c5601` is staged under `model/v2/generations/`, `model/v2/CURRENT` remains absent per Founder decision, and legacy `model/model.joblib` (V1) remains preserved.
+- **Phase:** Phase 5 complete; Phase 6 closed with conditions; Phase 7 complete (`P7-T01`–`P7-T10`); Phase 8 in progress (`P8-T01` local V2 prototype activation & `7/7` smoke tests passed; `P8-T02` passed with conditions; `P8-T03` in progress). Active V2 generation is `20261208T183906Z-04c93455-870c5601` (`model/v2/CURRENT` present), legacy `model/model.joblib` (V1) remains preserved, and production deployment / real-world validation are NOT performed (`real_world_valid=False`, FD-05).
 
 ## 2. Repository Layout (do not change without discussion)
 
@@ -33,7 +33,7 @@ This file guides how you (the AI coding agent) should work in this repository. R
 │
 ├── model/                         # Model artifacts
 │   ├── model.joblib               # Legacy V1 artifact (preserved untouched)
-│   └── v2/                        # V2 generation root (generations/<gen_id>/; CURRENT absent until activated)
+│   └── v2/                        # V2 generation root (CURRENT -> 20261208T183906Z-04c93455-870c5601)
 │
 ├── tests/                         # Automated pytest suite (227 passed, 2 skipped)
 │

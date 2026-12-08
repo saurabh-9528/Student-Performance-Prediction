@@ -12,14 +12,18 @@
 
                 <div class="my-4">
                     {% set rc = record.risk_level %}
-                    {% set badge = rc == 'At-Risk' ? 'danger' : (rc == 'High Performer' ? 'success' : 'warning') %}
-                    {% set icon = rc == 'At-Risk' ? 'fa-triangle-exclamation' : (rc == 'High Performer' ? 'fa-star' : 'fa-circle') %}
+                    {% set badge = 'danger' if rc == 'At-Risk' else ('success' if rc == 'High Performer' else 'warning') %}
+                    {% set icon = 'fa-triangle-exclamation' if rc == 'At-Risk' else ('fa-star' if rc == 'High Performer' else 'fa-circle') %}
                     <span class="badge bg-{{ badge }} p-3 fs-5 d-inline-block">
                         <i class="fas {{ icon }} me-2"></i>{{ record.risk_level }}
                     </span>
                 </div>
 
-                {% if record.explanation %}
+                {% if explanation_available is defined and not explanation_available %}
+                <div class="alert alert-secondary small mb-4" role="status">
+                    <i class="fas fa-info-circle me-2"></i>{{ record.explanation[0] if record.explanation else "Feature-level explanations are currently unavailable for this model." }}
+                </div>
+                {% elif record.explanation %}
                 <div class="card mb-4">
                     <div class="card-header"><i class="fas fa-lightbulb me-2"></i>Top Contributing Factors</div>
                     <div class="card-body">

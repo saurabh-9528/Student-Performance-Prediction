@@ -58,11 +58,11 @@
                         <tbody>
                             {% for r in results %}
                             <tr>
-                                <td>{{ "%.0f"|format(r['Attendance Percentage']) }}</td>
-                                <td>{{ "%.0f"|format(r['Study Hours per Week']) }}</td>
-                                <td>{{ "%.0f"|format(r['Previous Exam Score']) }}</td>
-                                <td>{{ "%.0f"|format(r['Assignments Completed (%)']) }}</td>
-                                <td>{{ "%.1f"|format(r['Sleep Hours per Night']) }}</td>
+                                <td>{{ "%.0f"|format(r['Attendance Percentage']) if r['Attendance Percentage'] is number and r['Attendance Percentage'] is not boolean else r['Attendance Percentage'] }}</td>
+                                <td>{{ "%.0f"|format(r['Study Hours per Week']) if r['Study Hours per Week'] is number and r['Study Hours per Week'] is not boolean else r['Study Hours per Week'] }}</td>
+                                <td>{{ "%.0f"|format(r['Previous Exam Score']) if r['Previous Exam Score'] is number and r['Previous Exam Score'] is not boolean else r['Previous Exam Score'] }}</td>
+                                <td>{{ "%.0f"|format(r['Assignments Completed (%)']) if r['Assignments Completed (%)'] is number and r['Assignments Completed (%)'] is not boolean else r['Assignments Completed (%)'] }}</td>
+                                <td>{{ "%.1f"|format(r['Sleep Hours per Night']) if r['Sleep Hours per Night'] is number and r['Sleep Hours per Night'] is not boolean else r['Sleep Hours per Night'] }}</td>
                                 <td>{{ r['Extracurricular Activities'] }}</td>
                                 <td>{{ r['Internet Access at Home'] }}</td>
                                 <td>
@@ -71,7 +71,7 @@
                                 </td>
                                 <td>
                                     {% set rl = r['Risk Level'] %}
-                                    {% set badge = 'bg-danger' if rl == 'At-Risk' else ('bg-success' if rl == 'High Performer' else 'bg-warning text-dark') %}
+                                    {% set badge = 'bg-danger' if rl == 'At-Risk' else ('bg-success' if rl == 'High Performer' else ('bg-secondary' if rl == 'Error' else 'bg-warning text-dark')) %}
                                     <span class="badge {{ badge }}">{{ rl }}</span>
                                 </td>
                             </tr>

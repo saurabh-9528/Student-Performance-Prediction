@@ -6,7 +6,7 @@ This file guides how you (the AI coding agent) should work in this repository. R
 
 - **Project:** Student Performance Prediction — predicts a student's final score / risk level from tabular student data.
 - **Stack:** Python 3.10+, Flask, scikit-learn, pandas/numpy, Jinja2 templates, vanilla CSS/JS, Bootstrap 5 (CDN), Chart.js (CDN).
-- **Phase:** Documentation complete. Implementation may begin only after explicit user approval of all docs/ files.
+- **Phase:** Phase 6 (`CLOSED WITH CONDITIONS — ACTIVATION DEFERRED`); Phase 7 (Documentation & Release Hygiene) in progress. V2 generation `20261208T183906Z-04c93455-870c5601` is staged under `model/v2/generations/`, `model/v2/CURRENT` remains absent per Founder decision, and legacy `model/model.joblib` (V1) remains preserved.
 
 ## 2. Repository Layout (do not change without discussion)
 
@@ -17,18 +17,25 @@ This file guides how you (the AI coding agent) should work in this repository. R
 │   ├── ARCHITECTURE.md
 │   ├── SCHEMA.md
 │   ├── CLAUDE.md
-│   └── TASKS.md
+│   ├── TASKS.md
+│   ├── DECISIONS.md               # Read-only founder decisions (FD-01 to FD-05)
+│   ├── CHANGELOG.md
+│   └── ML_MODEL_CARD.md
 ├── README.md                      # Kept in root; may link to docs/
 ├── requirements.txt
-├── app.py                         # Flask web application
-├── train_model.py                 # Training pipeline
+├── app.py                         # Flask application factory (create_app) & V2 inference
+├── train_model.py                 # Training pipeline (train_candidate / persist_v2_model)
+├── model_artifact.py              # V2 schema, manifest, atomic persistence & activation
 ├── generate_data.py               # Synthetic data generator
 │
 ├── data/                          # CSV datasets
 │   └── student_data.csv
 │
-├── model/                         # Trained model artifacts
-│   └── model.joblib               # Serialized model bundle (no separate .pkl/.json files)
+├── model/                         # Model artifacts
+│   ├── model.joblib               # Legacy V1 artifact (preserved untouched)
+│   └── v2/                        # V2 generation root (generations/<gen_id>/; CURRENT absent until activated)
+│
+├── tests/                         # Automated pytest suite (227 passed, 2 skipped)
 │
 ├── static/                        # Static assets
 │   └── css/
@@ -70,11 +77,11 @@ Student data is sensitive. Never:
 All data and model artifacts stay under `data/` and `model/` on the local filesystem.
 
 ### e. Model artifacts
-Trained pipelines go under `model/model.joblib` only. Do not create separate `model.pkl`, `metrics.json`, or `features.json` files unless `docs/ARCHITECTURE.md` and `docs/SCHEMA.md` are updated first. Do not hardcode absolute paths; use relative paths from the project root.
+Trained pipelines go under `model/model.joblib` (or the Phase 5 V2 generation layout `model.joblib` + `model_manifest.json` defined in `model_artifact.py`). Do not create separate `model.pkl`, `metrics.json`, or `features.json` files unless `docs/ARCHITECTURE.md` and `docs/SCHEMA.md` are updated first. Do not hardcode absolute paths; use relative paths from the project root.
 
 ### f. Testing & validation
-- Split data into train/validation/test before training
-- Report R², RMSE (regression) and accuracy (classification) from held-out test set
+- Split data into train/test (80/20) before training; no separate validation set is used
+- Report R², MAE, RMSE (regression) and At-Risk precision, At-Risk recall, confusion matrix (derived risk categories) from held-out test set per FD-02
 - Do not claim production readiness without held-out evaluation
 - Validate required columns and row caps for batch uploads
 - Validate numeric input ranges for single predictions

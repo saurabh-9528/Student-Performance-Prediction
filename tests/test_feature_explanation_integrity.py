@@ -13,8 +13,8 @@ import pytest
 from sklearn.base import BaseEstimator
 from sklearn.pipeline import Pipeline
 
-from app import EXPLANATION_UNAVAILABLE_MESSAGE, create_app
-from model_artifact import (
+from backend.app import EXPLANATION_UNAVAILABLE_MESSAGE, create_app
+from backend.model_artifact import (
     build_dataset_provenance,
     build_v2_bundle,
     persist_artifact_generation,

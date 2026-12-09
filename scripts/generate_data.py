@@ -1,8 +1,12 @@
 """Generate a synthetic student performance dataset for training."""
 
 import os
+from pathlib import Path
 import numpy as np
 import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATASET_PATH = PROJECT_ROOT / "data" / "student_data.csv"
 
 np.random.seed(42)
 
@@ -50,9 +54,9 @@ def risk_category(score):
 
 df["Risk Level"] = df["Final Score"].apply(risk_category)
 
-os.makedirs("data", exist_ok=True)
-df.to_csv("data/student_data.csv", index=False)
+DATASET_PATH.parent.mkdir(parents=True, exist_ok=True)
+df.to_csv(DATASET_PATH, index=False)
 
-print(f"Generated {len(df)} records -> data/student_data.csv")
+print(f"Generated {len(df)} records -> {DATASET_PATH}")
 print(df["Risk Level"].value_counts())
 print(df.head())

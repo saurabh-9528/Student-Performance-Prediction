@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 import pytest
 
-import model_artifact
-import train_model
-from model_artifact import (
+from backend import model_artifact
+from backend import train_model
+from backend.model_artifact import (
     ArtifactValidationError,
     CURRENT_POINTER_FILENAME,
     GENERATIONS_DIRNAME,

@@ -15,7 +15,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score
 
-from model_artifact import (
+from backend.model_artifact import (
     ArtifactValidationError,
     DEFAULT_MAX_GENERATIONS,
     build_dataset_provenance,
@@ -24,7 +24,8 @@ from model_artifact import (
     validate_v2_bundle,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "student_data.csv"
 DEFAULT_V2_ARTIFACT_ROOT = PROJECT_ROOT / "model" / "v2"
 LEGACY_V1_MODEL_PATH = PROJECT_ROOT / "model" / "model.joblib"
 SYNTHETIC_PROTOTYPE_R2_THRESHOLD = 0.70
@@ -107,7 +108,7 @@ def persist_v2_model(
     )
 
 
-def train_candidate(data_path="data/student_data.csv", data_source="synthetic"):
+def train_candidate(data_path=DEFAULT_DATA_PATH, data_source="synthetic"):
     """Train and evaluate a regression-only V2 candidate bundle without persisting any artifact."""
     # Load data and compute dataset provenance from raw bytes (FD-05)
     dataset_bytes = Path(data_path).read_bytes()
@@ -323,7 +324,7 @@ def train_candidate(data_path="data/student_data.csv", data_source="synthetic"):
     }
 
 
-def train_model(data_path="data/student_data.csv",
+def train_model(data_path=DEFAULT_DATA_PATH,
                 artifact_root=None,
                 data_source="synthetic",
                 model_path=None,
@@ -366,7 +367,7 @@ def main(argv=None):
         default="candidate",
         help="Execution mode: 'candidate' trains without persisting; 'persist' saves a V2 generation.",
     )
-    parser.add_argument("--data-path", default="data/student_data.csv")
+    parser.add_argument("--data-path", default=str(DEFAULT_DATA_PATH))
     parser.add_argument("--data-source", choices=["synthetic", "real"], default="synthetic")
     parser.add_argument("--artifact-root", default=None)
     parser.add_argument("--max-generations", type=int, default=DEFAULT_MAX_GENERATIONS)

@@ -55,30 +55,29 @@ Full requirements are documented in `docs/PRD.md`.
 │   └── ML_MODEL_CARD.md
 ├── README.md                      # Project overview (kept in root)
 ├── requirements.txt               # Python dependencies
-├── app.py                         # Flask application factory (create_app) & V2 inference
-├── train_model.py                 # Training pipeline (train_candidate / persist_v2_model)
-├── model_artifact.py              # V2 schema, manifest, atomic persistence & activation
-├── generate_data.py               # Synthetic data generator
-│
+├── backend/
+│   ├── __init__.py
+│   ├── app.py                     # Flask application factory (create_app) & V2 inference
+│   ├── train_model.py             # Training pipeline (train_candidate / persist_v2_model)
+│   └── model_artifact.py          # V2 schema, manifest, atomic persistence & activation
+├── scripts/
+│   └── generate_data.py           # Synthetic data generator
 ├── data/                          # CSV datasets
 │   └── student_data.csv
-│
 ├── model/                         # Trained model artifacts
 │   ├── model.joblib               # Legacy V1 artifact (preserved untouched)
 │   └── v2/                        # V2 generation root (CURRENT -> 20261208T183906Z-04c93455-870c5601)
-│
 ├── tests/                         # Automated pytest suite (227 passed, 2 skipped)
-│
-├── static/                        # Static assets
-│   └── css/
-│       └── style.css
-│
-└── templates/                     # Jinja2 HTML templates
-    ├── base.html
-    ├── index.html
-    ├── result.html
-    ├── batch.html
-    └── dashboard.html
+└── frontend/
+    ├── static/                    # Static assets
+    │   └── css/
+    │       └── style.css
+    └── templates/                 # Jinja2 HTML templates
+        ├── base.html
+        ├── index.html
+        ├── result.html
+        ├── batch.html
+        └── dashboard.html
 ```
 
 ## 4. Components
@@ -353,7 +352,7 @@ User visits /dashboard
 
 ## 10. Deployment
 
-- Local development: `python app.py` (with `FLASK_SECRET_KEY` set and an active `model/v2/CURRENT`), then open `http://127.0.0.1:5000`
+- Local development: `python -m backend.app` (with `FLASK_SECRET_KEY` set and an active `model/v2/CURRENT`), then open `http://127.0.0.1:5000`
 - Runs on Flask's built-in development server (`application.run(debug=False, host="127.0.0.1", port=5000)`); not suitable for production traffic
 - No containerization, authentication, or cloud deployment in v1
 - All state lives on the local filesystem

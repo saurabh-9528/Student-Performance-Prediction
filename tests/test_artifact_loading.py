@@ -13,8 +13,8 @@ from unittest.mock import patch
 import joblib
 import pytest
 
-import model_artifact
-from model_artifact import (
+from backend import model_artifact
+from backend.model_artifact import (
     ArtifactValidationError,
     CURRENT_POINTER_FILENAME,
     GENERATIONS_DIRNAME,

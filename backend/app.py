@@ -11,11 +11,13 @@ from pathlib import Path
 from flask import Flask, flash, jsonify, redirect, render_template, request, send_file, url_for
 import pandas as pd
 
-from model_artifact import load_artifact_generation
+from backend.model_artifact import load_artifact_generation
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_V2_ARTIFACT_ROOT = Path(__file__).resolve().parent / "model" / "v2"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
+DEFAULT_V2_ARTIFACT_ROOT = PROJECT_ROOT / "model" / "v2"
 
 # Expected form/CSV column names (display names) -> model feature names
 EXPECTED_COLUMNS = {
@@ -472,7 +474,11 @@ def _register_routes(flask_app):
 
 def create_app(config=None):
     """Create and configure the Flask application with verified V2 model loading."""
-    flask_app = Flask(__name__)
+    flask_app = Flask(
+        __name__,
+        template_folder=str(FRONTEND_DIR / "templates"),
+        static_folder=str(FRONTEND_DIR / "static"),
+    )
     if config is not None:
         flask_app.config.update(config)
 

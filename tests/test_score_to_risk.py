@@ -1,7 +1,7 @@
 """Unit tests for score_to_risk() boundary values."""
 
 import pytest
-from train_model import score_to_risk
+from backend.train_model import score_to_risk
 
 
 def test_below_60_is_at_risk():

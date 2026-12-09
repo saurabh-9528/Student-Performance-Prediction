@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result{% endblock %}
+
+{% block content %}
+{% set score = record.predicted_score %}
+{% set rc = record.risk_level %}
+{% set badge_class = 'risk-badge-at-risk' if rc == 'At-Risk' else ('risk-badge-high' if rc == 'High Performer' else 'risk-badge-average') %}
+{% set icon_class = 'fa-triangle-exclamation' if rc == 'At-Risk' else ('fa-star' if rc == 'High Performer' else 'fa-circle-dot') %}
+{% set bar_color = '#DC2626' if rc == 'At-Risk' else ('#059669' if rc == 'High Performer' else '#D97706') %}
+
+<div class="row justify-content-center">
+    <div class="col-xl-9 col-lg-10">
+        <div class="card result-card">
+            <div class="card-body p-4">
+                <!-- Score & Classification Header -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom">
+                    <div>
+                        <div class="small text-uppercase fw-semibold" style="color: var(--spp-text-muted);">
+                            Predicted Final Score (0&ndash;100)
+                        </div>
+                        <h2 class="mt-1 tabular-nums">{{ "%.1f"|format(score) }}</h2>
+                    </div>
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 fs-6 d-inline-flex align-items-center gap-2 {{ badge_class }}">
+                            <i class="fas {{ icon_class }}" aria-hidden="true"></i>
+                            <span>{{ rc }}</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 0-100 Scale Visualization -->
+                <div class="my-3">
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             aria-valuenow="{{ "%.1f"|format(score) }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             style="width: {{ "%.1f"|format(score) }}%; background-color: {{ bar_color }};"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small mt-1 tabular-nums" style="color: var(--spp-text-muted);">
+                        <span>0</span>
+                        <span>60 (At-Risk cutoff)</span>
+                        <span>80 (High Performer)</span>
+                        <span>100</span>
+                    </div>
+                </div>
+
+                <!-- Genuine Model Feature Importance / Honest Unavailability -->
+                <div class="mt-4">
+                    <h3 class="h6 fw-semibold mb-2">Model Feature Explanations</h3>
+                    {% if explanation_available is defined and not explanation_available %}
+                    <div class="alert alert-secondary small mb-0" role="status">
+                        <i class="fas fa-info-circle me-2" aria-hidden="true"></i>{{ record.explanation[0] if record.explanation else "Feature-level explanations are currently unavailable for this model." }}
+                    </div>
+                    {% elif record.explanation %}
+                    <ul class="list-group list-group-flush border rounded-3">
+                        {% for f in record.explanation %}
+                        <li class="list-group-item small d-flex align-items-center gap-2">
+                            <i class="fas fa-check-circle" style="color: var(--spp-accent);" aria-hidden="true"></i>
+                            <span>{{ f }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+
+                <!-- General Early-Intervention Guidance & Synthetic Disclaimer -->
+                <div class="mt-3 p-3 rounded-3 border small" style="background-color: var(--spp-bg); color: var(--spp-text-secondary);">
+                    {% if rc == 'At-Risk' %}
+                    Provisional advisory: Consider early academic check-in, attendance review, and targeted study-plan support.
+                    {% elif rc == 'High Performer' %}
+                    Provisional advisory: Projected performance is strong; maintain current study habits and routine check-ins.
+                    {% else %}
+                    Provisional advisory: Projected performance is mid-range; periodic progress monitoring may help sustain momentum.
+                    {% endif %}
+                    Note: Trained on synthetic data only (<code>real_world_valid=False</code>); not a validated educational diagnosis.
+                </div>
+
+                <div class="mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Predict Another Student
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score
 
-from train_model import score_to_risk
+from backend.train_model import score_to_risk
 
 
 def _to_binary_at_risk(series):

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from train_model import score_to_risk
+from backend.train_model import score_to_risk
 
 
 def make_synthetic_df(n_per_band):

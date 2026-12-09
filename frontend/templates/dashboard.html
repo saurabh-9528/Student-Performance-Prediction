@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard — Student Performance Analytics{% endblock %}
+
+{% block content %}
+<style>
+  .dash-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .dash-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--spp-text-primary, #0F172A);
+    margin: 0 0 0.25rem 0;
+    letter-spacing: -0.02em;
+  }
+
+  .dash-subtitle {
+    font-size: 0.9375rem;
+    color: var(--spp-text-secondary, #475569);
+    margin: 0;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 576px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .kpi-card {
+    background-color: var(--spp-surface, #FFFFFF);
+    border: 1px solid var(--spp-border, #E2E8F0);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .kpi-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--spp-text-secondary, #475569);
+    margin: 0 0 0.375rem 0;
+  }
+
+  .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--spp-text-primary, #0F172A);
+    margin: 0;
+  }
+
+  .kpi-value.is-risk {
+    color: #B91C1C;
+  }
+
+  .kpi-value.is-high {
+    color: #047857;
+  }
+
+  .kpi-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .kpi-icon-navy {
+    background-color: #F1F5F9;
+    color: #0F172A;
+  }
+
+  .kpi-icon-teal {
+    background-color: var(--spp-accent-soft, #F0FDFA);
+    color: var(--spp-accent, #0D9488);
+  }
+
+  .kpi-icon-risk {
+    background-color: #FEF2F2;
+    color: #B91C1C;
+  }
+
+  .kpi-icon-high {
+    background-color: #ECFDF5;
+    color: #047857;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 992px) {
+    .charts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .chart-card-wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .chart-card {
+    background-color: var(--spp-surface, #FFFFFF);
+    border: 1px solid var(--spp-border, #E2E8F0);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+
+  .chart-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--spp-border, #E2E8F0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .chart-card-title {
+    font-size: 0.975rem;
+    font-weight: 600;
+    color: var(--spp-text-primary, #0F172A);
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .chart-card-title i {
+    color: var(--spp-accent, #0D9488);
+  }
+
+  .chart-card-subtitle {
+    font-size: 0.75rem;
+    color: var(--spp-text-muted, #64748B);
+  }
+
+  .chart-card-body {
+    padding: 1.25rem;
+  }
+
+  .chart-canvas-box {
+    position: relative;
+    height: 280px;
+    width: 100%;
+  }
+
+  .chart-canvas-box-wide {
+    position: relative;
+    height: 300px;
+    width: 100%;
+  }
+
+  .empty-dashboard-card {
+    background-color: var(--spp-surface, #FFFFFF);
+    border: 1px solid var(--spp-border, #E2E8F0);
+    border-radius: 0.75rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .empty-dashboard-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0 auto 1rem auto;
+    border-radius: 0.875rem;
+    background-color: var(--spp-accent-soft, #F0FDFA);
+    color: var(--spp-accent, #0D9488);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+  }
+
+  .empty-dashboard-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--spp-text-primary, #0F172A);
+    margin: 0 0 0.375rem 0;
+  }
+
+  .empty-dashboard-desc {
+    font-size: 0.9rem;
+    color: var(--spp-text-secondary, #475569);
+    max-width: 32rem;
+    margin: 0 auto 1.375rem auto;
+  }
+
+  .btn-spp-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--spp-accent, #0D9488);
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+
+  .btn-spp-primary:hover {
+    background-color: var(--spp-accent-hover, #0F766E);
+    color: #FFFFFF;
+  }
+</style>
+
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-title">Analytics Dashboard</h1>
+    <p class="dash-subtitle">Session-level overview of predicted student scores, risk distribution, and attendance trends.</p>
+  </div>
+</div>
+
+<section class="kpi-grid" aria-label="Prediction summary metrics">
+  <div class="kpi-card">
+    <div>
+      <p class="kpi-label">Total Predictions</p>
+      <p class="kpi-value tabular-nums">{{ total }}</p>
+    </div>
+    <div class="kpi-icon kpi-icon-navy" aria-hidden="true">
+      <i class="fa-solid fa-users"></i>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <p class="kpi-label">Average Predicted Score</p>
+      <p class="kpi-value tabular-nums">{% if total == 0 %}—{% else %}{{ avg_score }}{% endif %}</p>
+    </div>
+    <div class="kpi-icon kpi-icon-teal" aria-hidden="true">
+      <i class="fa-solid fa-chart-line"></i>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <p class="kpi-label">At-Risk Students</p>
+      <p class="kpi-value is-risk tabular-nums">{{ at_risk }}</p>
+    </div>
+    <div class="kpi-icon kpi-icon-risk" aria-hidden="true">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <p class="kpi-label">High Performers</p>
+      <p class="kpi-value is-high tabular-nums">{{ high }}</p>
+    </div>
+    <div class="kpi-icon kpi-icon-high" aria-hidden="true">
+      <i class="fa-solid fa-award"></i>
+    </div>
+  </div>
+</section>
+
+{% if total == 0 %}
+<section class="empty-dashboard-card" aria-label="Empty dashboard state">
+  <div class="empty-dashboard-icon" aria-hidden="true">
+    <i class="fa-solid fa-chart-column"></i>
+  </div>
+  <h2 class="empty-dashboard-title">No predictions recorded yet</h2>
+  <p class="empty-dashboard-desc">
+    Run a single-student prediction or upload a batch CSV to populate score distributions, risk breakdowns, and attendance analytics.
+  </p>
+  <a href="{{ url_for('index') }}" class="btn-spp-primary">
+    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    Make First Prediction
+  </a>
+</section>
+{% else %}
+<section class="charts-grid" aria-label="Analytics charts">
+  <article class="chart-card">
+    <div class="chart-card-header">
+      <h2 class="chart-card-title">
+        <i class="fa-solid fa-chart-bar" aria-hidden="true"></i>
+        Score Distribution
+      </h2>
+      <span class="chart-card-subtitle">10-point buckets (0–100)</span>
+    </div>
+    <div class="chart-card-body">
+      <div class="chart-canvas-box">
+        <canvas id="histChart" aria-label="Score distribution histogram"></canvas>
+      </div>
+    </div>
+  </article>
+
+  <article class="chart-card">
+    <div class="chart-card-header">
+      <h2 class="chart-card-title">
+        <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+        Risk Level Breakdown
+      </h2>
+      <span class="chart-card-subtitle">High Performer / Average / At-Risk</span>
+    </div>
+    <div class="chart-card-body">
+      <div class="chart-canvas-box">
+        <canvas id="riskChart" aria-label="Risk level breakdown chart"></canvas>
+      </div>
+    </div>
+  </article>
+
+  <article class="chart-card chart-card-wide">
+    <div class="chart-card-header">
+      <h2 class="chart-card-title">
+        <i class="fa-solid fa-braille" aria-hidden="true"></i>
+        Attendance vs. Predicted Score
+      </h2>
+      <span class="chart-card-subtitle">Attendance percentage plotted against predicted score</span>
+    </div>
+    <div class="chart-card-body">
+      <div class="chart-canvas-box-wide">
+        <canvas id="scatterChart" aria-label="Attendance percentage versus predicted score scatter plot"></canvas>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  (function () {
+    const histData = {{ hist | tojson }};
+    const riskCounts = {{ risk_counts | tojson }};
+    const scatterData = {{ scatter | tojson }};
+
+    const gridColor = '#E2E8F0';
+    const tickColor = '#64748B';
+
+    const histLabels = ['0\u20139', '10\u201319', '20\u201329', '30\u201339', '40\u201349', '50\u201359', '60\u201369', '70\u201379', '80\u201389', '90\u2013100'];
+    const histCtx = document.getElementById('histChart');
+    if (histCtx) {
+      new Chart(histCtx, {
+        type: 'bar',
+        data: {
+          labels: histLabels,
+          datasets: [{
+            label: 'Students',
+            data: histData,
+            backgroundColor: '#0D9488',
+            hoverBackgroundColor: '#0F766E',
+            borderRadius: 6,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: tickColor }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1, color: tickColor },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    const riskCtx = document.getElementById('riskChart');
+    if (riskCtx) {
+      new Chart(riskCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['High Performer', 'Average', 'At-Risk'],
+          datasets: [{
+            data: [
+              riskCounts['High Performer'] || 0,
+              riskCounts['Average'] || 0,
+              riskCounts['At-Risk'] || 0
+            ],
+            backgroundColor: ['#047857', '#B45309', '#B91C1C'],
+            borderColor: '#FFFFFF',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#0F172A',
+                usePointStyle: true,
+                padding: 16
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const scatterCtx = document.getElementById('scatterChart');
+    if (scatterCtx) {
+      new Chart(scatterCtx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Student Prediction',
+            data: scatterData,
+            backgroundColor: 'rgba(13, 148, 136, 0.78)',
+            borderColor: '#0F172A',
+            borderWidth: 1,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return 'Attendance: ' + ctx.parsed.x + '% | Predicted Score: ' + ctx.parsed.y;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Attendance Percentage (%)',
+                color: '#475569'
+              },
+              ticks: { color: tickColor },
+              grid: { color: gridColor }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Predicted Score',
+                color: '#475569'
+              },
+              ticks: { color: tickColor },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+  })();
+</script>
+{% endif %}
+{% endblock %}

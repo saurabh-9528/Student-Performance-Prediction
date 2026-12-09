@@ -20,7 +20,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from model_artifact import (
+from backend.model_artifact import (
     ArtifactValidationError,
     CURRENT_POINTER_FILENAME,
     GENERATIONS_DIRNAME,
@@ -33,7 +33,7 @@ from model_artifact import (
     serialize_bundle,
     verify_artifact_generation,
 )
-from train_model import CATEGORICAL_FEATURES, NUMERIC_FEATURES, TARGET_REGRESSOR
+from backend.train_model import CATEGORICAL_FEATURES, NUMERIC_FEATURES, TARGET_REGRESSOR
 
 
 def _build_real_tiny_bundle(model_version, created_at_utc):
@@ -220,7 +220,7 @@ def test_qa_no_training_or_artifact_changes_on_module_import():
     """Importing train_model and model_artifact does not run training or modify model/."""
     before_hash = hashlib.sha256(Path("model/model.joblib").read_bytes()).hexdigest()
     proc = subprocess.run(
-        [sys.executable, "-c", "import train_model, model_artifact"],
+        [sys.executable, "-c", "from backend import train_model, model_artifact"],
         capture_output=True,
         text=True,
         check=True,

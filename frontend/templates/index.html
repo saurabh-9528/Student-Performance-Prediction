@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}Student Performance Prediction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9 col-lg-10">
+        <!-- Page Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+                <h2 class="h4 fw-bold mb-1" style="color: var(--spp-text-primary);">Student Performance Prediction</h2>
+                <p class="mb-0" style="color: var(--spp-text-secondary); font-size: 0.92rem;">
+                    Estimate a student's final exam score (0&ndash;100) and provisional risk level from academic and lifestyle metrics.
+                </p>
+            </div>
+            <span class="small px-3 py-2 rounded-3 border bg-white" style="color: var(--spp-text-muted); border-color: var(--spp-border) !important;">
+                <i class="fas fa-info-circle me-1" style="color: var(--spp-accent);" aria-hidden="true"></i>
+                Advisory synthetic-data prototype &middot; Not a diagnosis
+            </span>
+        </div>
+
+        <!-- Prediction Form Card -->
+        <div class="card">
+            <div class="card-body p-4">
+                <form id="predictionForm" method="POST" action="{{ url_for('predict') }}" novalidate>
+                    <!-- Section 1: Academic Performance -->
+                    <fieldset class="mb-4 pb-3 border-bottom" style="border-color: var(--spp-border) !important;">
+                        <legend class="h6 fw-semibold mb-3 d-flex align-items-center gap-2" style="color: var(--spp-text-primary);">
+                            <span class="d-inline-flex align-items-center justify-content-center rounded-2"
+                                  style="width: 28px; height: 28px; background: var(--spp-accent-soft); color: var(--spp-accent);">
+                                <i class="fas fa-book-open fa-sm" aria-hidden="true"></i>
+                            </span>
+                            Section 1 &mdash; Academic Performance
+                        </legend>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label required" for="attendancePct">Attendance Percentage (%)</label>
+                                <input type="number" class="form-control tabular-nums" name="Attendance Percentage" id="attendancePct"
+                                       min="0" max="100" step="0.1" value="75" required aria-describedby="attendanceHelp">
+                                <div class="form-text" id="attendanceHelp">Allowed range: 0 to 100%</div>
+                                <div class="invalid-feedback">Enter a finite number between 0 and 100.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required" for="prevExamScore">Previous Exam Score</label>
+                                <input type="number" class="form-control tabular-nums" name="Previous Exam Score" id="prevExamScore"
+                                       min="0" max="100" step="0.1" value="70" required aria-describedby="prevExamHelp">
+                                <div class="form-text" id="prevExamHelp">Allowed range: 0 to 100</div>
+                                <div class="invalid-feedback">Enter a finite number between 0 and 100.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required" for="assignmentsPct">Assignments Completed (%)</label>
+                                <input type="number" class="form-control tabular-nums" name="Assignments Completed (%)" id="assignmentsPct"
+                                       min="0" max="100" step="0.1" value="75" required aria-describedby="assignmentsHelp">
+                                <div class="form-text" id="assignmentsHelp">Allowed range: 0 to 100%</div>
+                                <div class="invalid-feedback">Enter a finite number between 0 and 100.</div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Section 2: Study & Lifestyle -->
+                    <fieldset class="mb-4">
+                        <legend class="h6 fw-semibold mb-3 d-flex align-items-center gap-2" style="color: var(--spp-text-primary);">
+                            <span class="d-inline-flex align-items-center justify-content-center rounded-2"
+                                  style="width: 28px; height: 28px; background: var(--spp-accent-soft); color: var(--spp-accent);">
+                                <i class="fas fa-clock fa-sm" aria-hidden="true"></i>
+                            </span>
+                            Section 2 &mdash; Study &amp; Lifestyle
+                        </legend>
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label required" for="studyHours">Study Hours per Week</label>
+                                <input type="number" class="form-control tabular-nums" name="Study Hours per Week" id="studyHours"
+                                       min="0" max="40" step="0.5" value="15" required aria-describedby="studyHelp">
+                                <div class="form-text" id="studyHelp">Allowed range: 0 to 40 hrs</div>
+                                <div class="invalid-feedback">Enter a finite number between 0 and 40.</div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label required" for="sleepHours">Sleep Hours per Night</label>
+                                <input type="number" class="form-control tabular-nums" name="Sleep Hours per Night" id="sleepHours"
+                                       min="4" max="12" step="0.5" value="7" required aria-describedby="sleepHelp">
+                                <div class="form-text" id="sleepHelp">Allowed range: 4 to 12 hrs</div>
+                                <div class="invalid-feedback">Enter a finite number between 4 and 12.</div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label required" for="extracurricular">Extracurricular Activities</label>
+                                <select class="form-select" name="Extracurricular Activities" id="extracurricular" required>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                                <div class="form-text">Allowed values: Yes or No</div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label required" for="internetAccess">Internet Access at Home</label>
+                                <select class="form-select" name="Internet Access at Home" id="internetAccess" required>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                                <div class="form-text">Allowed values: Yes or No</div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Action Bar -->
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg flex-grow-1" id="predictBtn">
+                            <i class="fas fa-calculator me-2" aria-hidden="true"></i>Predict Performance
+                        </button>
+                        <button type="reset" class="btn btn-outline-secondary btn-lg" id="resetBtn">
+                            Reset Defaults
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live Result / Status Region -->
+        <div id="resultContainer" class="mt-4" aria-live="polite" aria-atomic="true"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const form = document.getElementById('predictionForm');
+    const btn = document.getElementById('predictBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const container = document.getElementById('resultContainer');
+
+    const numericBounds = [
+        { id: 'attendancePct', name: 'Attendance Percentage', min: 0, max: 100 },
+        { id: 'prevExamScore', name: 'Previous Exam Score', min: 0, max: 100 },
+        { id: 'assignmentsPct', name: 'Assignments Completed (%)', min: 0, max: 100 },
+        { id: 'studyHours', name: 'Study Hours per Week', min: 0, max: 40 },
+        { id: 'sleepHours', name: 'Sleep Hours per Night', min: 4, max: 12 }
+    ];
+
+    function clearFieldErrors() {
+        form.querySelectorAll('.is-invalid').forEach(function (el) {
+            el.classList.remove('is-invalid');
+        });
+    }
+
+    function validateClientInputs() {
+        clearFieldErrors();
+        const errors = [];
+        for (const spec of numericBounds) {
+            const el = document.getElementById(spec.id);
+            const raw = (el.value || '').trim();
+            const val = Number(raw);
+            if (!raw || !Number.isFinite(val) || val < spec.min || val > spec.max) {
+                el.classList.add('is-invalid');
+                errors.push(`'${spec.name}' must be between ${spec.min} and ${spec.max}.`);
+            }
+        }
+        return errors;
+    }
+
+    function renderErrorAlert(message) {
+        container.replaceChildren();
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger d-flex align-items-center gap-2';
+        alert.setAttribute('role', 'alert');
+
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-circle-exclamation';
+        icon.setAttribute('aria-hidden', 'true');
+
+        const span = document.createElement('span');
+        span.textContent = message;
+
+        alert.append(icon, span);
+        container.appendChild(alert);
+    }
+
+    function riskMeta(riskLevel) {
+        if (riskLevel === 'At-Risk') {
+            return {
+                badgeClass: 'risk-badge-at-risk',
+                iconClass: 'fa-triangle-exclamation',
+                barColor: '#DC2626',
+                guidance: 'Provisional advisory: Consider early academic check-in, attendance review, and targeted study-plan support.'
+            };
+        }
+        if (riskLevel === 'High Performer') {
+            return {
+                badgeClass: 'risk-badge-high',
+                iconClass: 'fa-star',
+                barColor: '#059669',
+                guidance: 'Provisional advisory: Projected performance is strong; maintain current study habits and routine check-ins.'
+            };
+        }
+        return {
+            badgeClass: 'risk-badge-average',
+            iconClass: 'fa-circle-dot',
+            barColor: '#D97706',
+            guidance: 'Provisional advisory: Projected performance is mid-range; periodic progress monitoring may help sustain momentum.'
+        };
+    }
+
+    function renderResultCard(result) {
+        container.replaceChildren();
+
+        const score = Number(result.predicted_score);
+        if (!Number.isFinite(score)) {
+            renderErrorAlert('Received an invalid prediction score from the server.');
+            return;
+        }
+        const clampedScore = Math.max(0, Math.min(100, score));
+        const meta = riskMeta(result.risk_level);
+
+        const card = document.createElement('div');
+        card.className = 'card result-card animate__fadeIn';
+
+        const body = document.createElement('div');
+        body.className = 'card-body p-4';
+
+        // Top row: Score + Badge
+        const topRow = document.createElement('div');
+        topRow.className = 'd-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom';
+
+        const scoreWrap = document.createElement('div');
+        const scoreLabel = document.createElement('div');
+        scoreLabel.className = 'small text-uppercase fw-semibold';
+        scoreLabel.style.color = 'var(--spp-text-muted)';
+        scoreLabel.textContent = 'Predicted Final Score (0\u2013100)';
+
+        const scoreVal = document.createElement('h2');
+        scoreVal.className = 'mt-1';
+        scoreVal.textContent = clampedScore.toFixed(1);
+        scoreWrap.append(scoreLabel, scoreVal);
+
+        const badgeWrap = document.createElement('div');
+        const badge = document.createElement('span');
+        badge.className = `badge rounded-pill px-3 py-2 fs-6 d-inline-flex align-items-center gap-2 ${meta.badgeClass}`;
+        const badgeIcon = document.createElement('i');
+        badgeIcon.className = `fas ${meta.iconClass}`;
+        badgeIcon.setAttribute('aria-hidden', 'true');
+        const badgeText = document.createElement('span');
+        badgeText.textContent = result.risk_level || 'Unknown';
+        badge.append(badgeIcon, badgeText);
+        badgeWrap.appendChild(badge);
+
+        topRow.append(scoreWrap, badgeWrap);
+
+        // 0-100 Score progress bar
+        const gaugeWrap = document.createElement('div');
+        gaugeWrap.className = 'my-3';
+        const progress = document.createElement('div');
+        progress.className = 'progress';
+        progress.style.height = '10px';
+        const progressBar = document.createElement('div');
+        progressBar.className = 'progress-bar';
+        progressBar.setAttribute('role', 'progressbar');
+        progressBar.setAttribute('aria-valuenow', clampedScore.toFixed(1));
+        progressBar.setAttribute('aria-valuemin', '0');
+        progressBar.setAttribute('aria-valuemax', '100');
+        progressBar.style.width = `${clampedScore}%`;
+        progressBar.style.backgroundColor = meta.barColor;
+        progress.appendChild(progressBar);
+
+        const scaleLabels = document.createElement('div');
+        scaleLabels.className = 'd-flex justify-content-between small mt-1 tabular-nums';
+        scaleLabels.style.color = 'var(--spp-text-muted)';
+        for (const tick of ['0', '60 (At-Risk cutoff)', '80 (High Performer)', '100']) {
+            const t = document.createElement('span');
+            t.textContent = tick;
+            scaleLabels.appendChild(t);
+        }
+        gaugeWrap.append(progress, scaleLabels);
+
+        // Feature explanations (strictly from server response)
+        const explSection = document.createElement('div');
+        explSection.className = 'mt-4';
+        const explTitle = document.createElement('h3');
+        explTitle.className = 'h6 fw-semibold mb-2';
+        explTitle.textContent = 'Model Feature Explanations';
+        explSection.appendChild(explTitle);
+
+        const explanations = Array.isArray(result.explanation) ? result.explanation : [];
+        const unavailableText = 'Feature-level explanations are currently unavailable for this model.';
+        if (explanations.length === 0 || (explanations.length === 1 && explanations[0] === unavailableText)) {
+            const infoBox = document.createElement('div');
+            infoBox.className = 'alert alert-secondary small mb-0';
+            infoBox.setAttribute('role', 'status');
+            infoBox.textContent = explanations[0] || unavailableText;
+            explSection.appendChild(infoBox);
+        } else {
+            const list = document.createElement('ul');
+            list.className = 'list-group list-group-flush border rounded-3';
+            for (const factor of explanations) {
+                const li = document.createElement('li');
+                li.className = 'list-group-item small d-flex align-items-center gap-2';
+                const check = document.createElement('i');
+                check.className = 'fas fa-check-circle';
+                check.style.color = 'var(--spp-accent)';
+                check.setAttribute('aria-hidden', 'true');
+                const txt = document.createElement('span');
+                txt.textContent = String(factor);
+                li.append(check, txt);
+                list.appendChild(li);
+            }
+            explSection.appendChild(list);
+        }
+
+        // Advisory guidance + synthetic disclaimer
+        const guidanceBox = document.createElement('div');
+        guidanceBox.className = 'mt-3 p-3 rounded-3 border small';
+        guidanceBox.style.backgroundColor = 'var(--spp-bg)';
+        guidanceBox.style.color = 'var(--spp-text-secondary)';
+        guidanceBox.textContent = `${meta.guidance} Note: Trained on synthetic data only (real_world_valid=False); not a validated educational diagnosis.`;
+
+        body.append(topRow, gaugeWrap, explSection, guidanceBox);
+        card.appendChild(body);
+        container.appendChild(card);
+    }
+
+    resetBtn.addEventListener('click', function () {
+        clearFieldErrors();
+        container.replaceChildren();
+    });
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const clientErrors = validateClientInputs();
+        if (clientErrors.length > 0) {
+            renderErrorAlert(clientErrors[0]);
+            return;
+        }
+
+        const formData = new FormData(form);
+        const data = {};
+        for (const [key, value] of formData.entries()) {
+            data[key] = value;
+        }
+
+        btn.disabled = true;
+        btn.replaceChildren();
+        const spin = document.createElement('i');
+        spin.className = 'fas fa-spinner fa-spin me-2';
+        spin.setAttribute('aria-hidden', 'true');
+        btn.append(spin, document.createTextNode('Predicting...'));
+        container.replaceChildren();
+
+        try {
+            const res = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            let result = null;
+            try {
+                result = await res.json();
+            } catch (_parseErr) {
+                renderErrorAlert('Server returned an unreadable response.');
+                return;
+            }
+
+            if (!res.ok) {
+                renderErrorAlert((result && result.error) ? result.error : 'Prediction failed.');
+                return;
+            }
+            renderResultCard(result);
+        } catch (_err) {
+            renderErrorAlert('Prediction request failed. Please check that the local server is running.');
+        } finally {
+            btn.disabled = false;
+            btn.replaceChildren();
+            const calc = document.createElement('i');
+            calc.className = 'fas fa-calculator me-2';
+            calc.setAttribute('aria-hidden', 'true');
+            btn.append(calc, document.createTextNode('Predict Performance'));
+        }
+    });
+})();
+</script>
+{% endblock %}

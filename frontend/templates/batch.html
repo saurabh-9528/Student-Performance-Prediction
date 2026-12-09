@@ -1,0 +1,709 @@
+{% extends "base.html" %}
+{% block title %}Batch Prediction — Student Performance Analytics{% endblock %}
+
+{% block content %}
+<style>
+  .batch-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .batch-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--spp-text-primary, #0F172A);
+    margin: 0 0 0.25rem 0;
+    letter-spacing: -0.02em;
+  }
+
+  .batch-subtitle {
+    font-size: 0.9375rem;
+    color: var(--spp-text-secondary, #475569);
+    margin: 0;
+  }
+
+  .batch-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 992px) {
+    .batch-grid {
+      grid-template-columns: 1.35fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .spp-card {
+    background-color: var(--spp-surface, #FFFFFF);
+    border: 1px solid var(--spp-border, #E2E8F0);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .spp-card-header {
+    padding: 1.125rem 1.375rem;
+    border-bottom: 1px solid var(--spp-border, #E2E8F0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .spp-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--spp-text-primary, #0F172A);
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .spp-card-title i {
+    color: var(--spp-accent, #0D9488);
+  }
+
+  .spp-card-body {
+    padding: 1.375rem;
+  }
+
+  .dropzone {
+    position: relative;
+    border: 2px dashed #CBD5E1;
+    border-radius: 0.75rem;
+    background-color: #F8FAFC;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+    cursor: pointer;
+  }
+
+  .dropzone:hover,
+  .dropzone:focus-within,
+  .dropzone.is-dragover {
+    border-color: var(--spp-accent, #0D9488);
+    background-color: var(--spp-accent-soft, #F0FDFA);
+  }
+
+  .dropzone-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .dropzone-icon {
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto 0.875rem auto;
+    border-radius: 0.75rem;
+    background-color: #FFFFFF;
+    border: 1px solid var(--spp-border, #E2E8F0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--spp-accent, #0D9488);
+    font-size: 1.25rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+
+  .dropzone-heading {
+    font-size: 0.975rem;
+    font-weight: 600;
+    color: var(--spp-text-primary, #0F172A);
+    margin: 0 0 0.25rem 0;
+  }
+
+  .dropzone-hint {
+    font-size: 0.85rem;
+    color: var(--spp-text-muted, #64748B);
+    margin: 0 0 1rem 0;
+  }
+
+  .btn-browse {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--spp-border, #E2E8F0);
+    background-color: #FFFFFF;
+    color: var(--spp-text-primary, #0F172A);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .btn-browse:hover {
+    border-color: var(--spp-accent, #0D9488);
+    color: var(--spp-accent-hover, #0F766E);
+  }
+
+  .file-preview {
+    display: none;
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.625rem;
+    background-color: #F8FAFC;
+    border: 1px solid var(--spp-border, #E2E8F0);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .file-preview.is-visible {
+    display: flex;
+  }
+
+  .file-preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .file-preview-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--spp-accent-soft, #F0FDFA);
+    color: var(--spp-accent, #0D9488);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .file-preview-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--spp-text-primary, #0F172A);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-preview-size {
+    font-size: 0.75rem;
+    color: var(--spp-text-muted, #64748B);
+  }
+
+  .btn-clear-file {
+    border: 1px solid var(--spp-border, #E2E8F0);
+    background-color: #FFFFFF;
+    color: var(--spp-text-secondary, #475569);
+    border-radius: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .btn-clear-file:hover {
+    border-color: #FCA5A5;
+    color: #B91C1C;
+    background-color: #FEF2F2;
+  }
+
+  .upload-actions {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .btn-spp-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    border: none;
+    background-color: var(--spp-accent, #0D9488);
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn-spp-primary:hover:not(:disabled) {
+    background-color: var(--spp-accent-hover, #0F766E);
+    color: #FFFFFF;
+  }
+
+  .btn-spp-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .btn-spp-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--spp-accent, #0D9488);
+    background-color: #FFFFFF;
+    color: var(--spp-accent-hover, #0F766E);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .btn-spp-outline:hover {
+    background-color: var(--spp-accent-soft, #F0FDFA);
+    color: var(--spp-accent-hover, #0F766E);
+  }
+
+  .upload-status {
+    font-size: 0.8125rem;
+    color: var(--spp-text-muted, #64748B);
+  }
+
+  .upload-status.is-error {
+    color: #B91C1C;
+    font-weight: 500;
+  }
+
+  .schema-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.875rem 0 0 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .schema-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: #F8FAFC;
+    border: 1px solid var(--spp-border, #E2E8F0);
+    font-size: 0.825rem;
+  }
+
+  .schema-col-name {
+    font-weight: 600;
+    color: var(--spp-text-primary, #0F172A);
+  }
+
+  .schema-col-type {
+    color: var(--spp-text-muted, #64748B);
+    font-size: 0.775rem;
+    text-align: right;
+  }
+
+  .results-table-wrap {
+    overflow-x: auto;
+  }
+
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .results-table thead th {
+    background-color: #F8FAFC;
+    color: var(--spp-text-secondary, #475569);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.625rem 0.5rem;
+    border-bottom: 1px solid var(--spp-border, #E2E8F0);
+    white-space: normal;
+    line-height: 1.25;
+    vertical-align: bottom;
+    text-align: left;
+  }
+
+  .results-table tbody td {
+    padding: 0.625rem 0.5rem;
+    border-bottom: 1px solid var(--spp-border, #E2E8F0);
+    color: var(--spp-text-primary, #0F172A);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .results-table [class^="risk-badge-"] {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .results-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .results-table tbody tr:hover {
+    background-color: #F8FAFC;
+  }
+
+  .row-error-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    background-color: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .results-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    background-color: #F1F5F9;
+    color: var(--spp-text-secondary, #475569);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .empty-results-state {
+    padding: 2.25rem 1.5rem;
+    text-align: center;
+    color: var(--spp-text-secondary, #475569);
+  }
+
+  .empty-results-state i {
+    font-size: 1.75rem;
+    color: #94A3B8;
+    margin-bottom: 0.625rem;
+  }
+</style>
+
+<div class="batch-page-header">
+  <div>
+    <h1 class="batch-title">Batch Prediction</h1>
+    <p class="batch-subtitle">Upload a CSV file of student records to generate predicted exam scores and risk classifications in bulk.</p>
+  </div>
+</div>
+
+<div class="batch-grid">
+  <section class="spp-card" aria-labelledby="upload-card-heading">
+    <div class="spp-card-header">
+      <h2 class="spp-card-title" id="upload-card-heading">
+        <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
+        Upload Student CSV
+      </h2>
+    </div>
+    <div class="spp-card-body">
+      <form method="POST" action="{{ url_for('batch_predict') }}" enctype="multipart/form-data" id="batchUploadForm" novalidate>
+        <div class="dropzone" id="csvDropzone" tabindex="0" role="button" aria-label="Choose or drop a CSV file for batch prediction">
+          <input
+            type="file"
+            name="file"
+            id="csvFileInput"
+            class="dropzone-input"
+            accept=".csv"
+            required
+          >
+          <div class="dropzone-icon">
+            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+          </div>
+          <p class="dropzone-heading">Drag and drop your CSV file here</p>
+          <p class="dropzone-hint">Supports UTF-8 <code>.csv</code> files with the 7 required student columns</p>
+          <button type="button" class="btn-browse" id="browseCsvBtn">
+            <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+            Browse File
+          </button>
+        </div>
+
+        <div class="file-preview" id="filePreview">
+          <div class="file-preview-meta">
+            <div class="file-preview-icon">
+              <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+            </div>
+            <div style="min-width: 0;">
+              <div class="file-preview-name" id="filePreviewName"></div>
+              <div class="file-preview-size tabular-nums" id="filePreviewSize"></div>
+            </div>
+          </div>
+          <button type="button" class="btn-clear-file" id="clearFileBtn" aria-label="Remove selected CSV file">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            Remove
+          </button>
+        </div>
+
+        <div class="upload-actions">
+          <div class="upload-status" id="uploadStatus" role="status" aria-live="polite">
+            No file selected.
+          </div>
+          <button type="submit" class="btn-spp-primary" id="submitBatchBtn">
+            <i class="fa-solid fa-wand-magic-sparkles" id="submitBatchIcon" aria-hidden="true"></i>
+            <span id="submitBatchLabel">Run Batch Prediction</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <aside class="spp-card" aria-labelledby="csv-guidance-heading">
+    <div class="spp-card-header">
+      <h2 class="spp-card-title" id="csv-guidance-heading">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        Required CSV Format
+      </h2>
+    </div>
+    <div class="spp-card-body">
+      <p style="font-size: 0.875rem; color: var(--spp-text-secondary, #475569); margin: 0;">
+        Include a header row with these exact 7 column names. Rows with invalid values are flagged individually without stopping the batch.
+      </p>
+      <ul class="schema-list">
+        <li class="schema-item">
+          <span class="schema-col-name">Attendance Percentage</span>
+          <span class="schema-col-type">0 – 100 (%)</span>
+        </li>
+        <li class="schema-item">
+          <span class="schema-col-name">Study Hours per Week</span>
+          <span class="schema-col-type">0 – 80 hrs</span>
+        </li>
+        <li class="schema-item">
+          <span class="schema-col-name">Previous Exam Score</span>
+          <span class="schema-col-type">0 – 100 pts</span>
+        </li>
+        <li class="schema-item">
+          <span class="schema-col-name">Assignments Completed (%)</span>
+          <span class="schema-col-type">0 – 100 (%)</span>
+        </li>
+        <li class="schema-item">
+          <span class="schema-col-name">Sleep Hours per Night</span>
+          <span class="schema-col-type">0 – 16 hrs</span>
+        </li>
+        <li class="schema-item">
+          <span class="schema-col-name">Extracurricular Activities</span>
+          <span class="schema-col-type">Yes / No</span>
+        </li>
+        <li class="schema-item">
+          <span class="schema-col-name">Internet Access at Home</span>
+          <span class="schema-col-type">Yes / No</span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+{% if results %}
+<section class="spp-card" aria-labelledby="batch-results-heading">
+  <div class="spp-card-header">
+    <div style="display: flex; align-items: center; gap: 0.625rem; flex-wrap: wrap;">
+      <h2 class="spp-card-title" id="batch-results-heading">
+        <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+        Prediction Results
+      </h2>
+      <span class="results-count-pill tabular-nums">{{ row_count }} row{{ '' if row_count == 1 else 's' }} processed</span>
+    </div>
+    <a href="{{ url_for('download_results') }}" class="btn-spp-outline">
+      <i class="fa-solid fa-download" aria-hidden="true"></i>
+      Download Results CSV
+    </a>
+  </div>
+
+  <div class="results-table-wrap">
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Attendance %</th>
+          <th scope="col">Study Hrs/Wk</th>
+          <th scope="col">Prev Score</th>
+          <th scope="col">Assignments %</th>
+          <th scope="col">Sleep Hrs</th>
+          <th scope="col">Extracurricular</th>
+          <th scope="col">Internet</th>
+          <th scope="col">Predicted Score</th>
+          <th scope="col">Risk Level</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td class="tabular-nums" style="color: var(--spp-text-muted, #64748B);">{{ loop.index }}</td>
+          <td class="tabular-nums">{{ r['Attendance Percentage'] }}</td>
+          <td class="tabular-nums">{{ r['Study Hours per Week'] }}</td>
+          <td class="tabular-nums">{{ r['Previous Exam Score'] }}</td>
+          <td class="tabular-nums">{{ r['Assignments Completed (%)'] }}</td>
+          <td class="tabular-nums">{{ r['Sleep Hours per Night'] }}</td>
+          <td>{{ r['Extracurricular Activities'] }}</td>
+          <td>{{ r['Internet Access at Home'] }}</td>
+          <td class="tabular-nums">
+            {% if r['Predicted Score'] == 'Error' %}
+              <span class="row-error-badge">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                Error
+              </span>
+            {% else %}
+              <strong>{{ r['Predicted Score'] }}</strong>
+            {% endif %}
+          </td>
+          <td>
+            {% if r['Risk Level'] == 'Error' %}
+              <span class="row-error-badge">Invalid Row</span>
+            {% elif r['Risk Level'] == 'High Performer' %}
+              <span class="risk-badge-high">High Performer</span>
+            {% elif r['Risk Level'] == 'Average' %}
+              <span class="risk-badge-average">Average</span>
+            {% else %}
+              <span class="risk-badge-at-risk">At-Risk</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="spp-card" aria-label="Batch results placeholder">
+  <div class="empty-results-state">
+    <i class="fa-solid fa-table" aria-hidden="true"></i>
+    <p style="font-weight: 600; color: var(--spp-text-primary, #0F172A); margin: 0 0 0.25rem 0;">No batch results yet</p>
+    <p style="font-size: 0.875rem; margin: 0;">Upload a valid CSV file above to inspect row-by-row predictions and download the scored dataset.</p>
+  </div>
+</section>
+{% endif %}
+
+<script>
+  (function () {
+    const form = document.getElementById('batchUploadForm');
+    const dropzone = document.getElementById('csvDropzone');
+    const fileInput = document.getElementById('csvFileInput');
+    const browseBtn = document.getElementById('browseCsvBtn');
+    const clearBtn = document.getElementById('clearFileBtn');
+    const preview = document.getElementById('filePreview');
+    const previewName = document.getElementById('filePreviewName');
+    const previewSize = document.getElementById('filePreviewSize');
+    const statusEl = document.getElementById('uploadStatus');
+    const submitBtn = document.getElementById('submitBatchBtn');
+    const submitIcon = document.getElementById('submitBatchIcon');
+    const submitLabel = document.getElementById('submitBatchLabel');
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function updateFileUI(file) {
+      statusEl.classList.remove('is-error');
+      if (!file) {
+        preview.classList.remove('is-visible');
+        previewName.textContent = '';
+        previewSize.textContent = '';
+        statusEl.textContent = 'No file selected.';
+        return;
+      }
+      previewName.textContent = file.name;
+      previewSize.textContent = formatBytes(file.size);
+      preview.classList.add('is-visible');
+      statusEl.textContent = 'Ready to process "' + file.name + '".';
+    }
+
+    browseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    dropzone.addEventListener('click', function () {
+      fileInput.click();
+    });
+
+    dropzone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener('change', function () {
+      const file = fileInput.files && fileInput.files[0];
+      updateFileUI(file || null);
+    });
+
+    clearBtn.addEventListener('click', function () {
+      fileInput.value = '';
+      updateFileUI(null);
+    });
+
+    ['dragenter', 'dragover'].forEach(function (evtName) {
+      dropzone.addEventListener(evtName, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add('is-dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(function (evtName) {
+      dropzone.addEventListener(evtName, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('is-dragover');
+      });
+    });
+
+    dropzone.addEventListener('drop', function (e) {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || !files.length) return;
+      const dt = new DataTransfer();
+      dt.items.add(files[0]);
+      fileInput.files = dt.files;
+      updateFileUI(files[0]);
+    });
+
+    form.addEventListener('submit', function (e) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        e.preventDefault();
+        statusEl.textContent = 'Please select a .csv file before running batch prediction.';
+        statusEl.classList.add('is-error');
+        dropzone.focus();
+        return;
+      }
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        e.preventDefault();
+        statusEl.textContent = 'Invalid file type. Please choose a .csv file.';
+        statusEl.classList.add('is-error');
+        return;
+      }
+      submitBtn.disabled = true;
+      submitIcon.className = 'fa-solid fa-spinner fa-spin';
+      submitLabel.textContent = 'Processing CSV...';
+      statusEl.classList.remove('is-error');
+      statusEl.textContent = 'Uploading and scoring "' + file.name + '"...';
+    });
+  })();
+</script>
+{% endblock %}

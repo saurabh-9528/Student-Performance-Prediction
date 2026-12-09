@@ -5,8 +5,8 @@ constraints are met, without executing the training pipeline.
 """
 
 import inspect
-import train_model
-from train_model import score_to_risk
+from backend import train_model
+from backend.train_model import score_to_risk
 
 
 def test_no_classifier_import():

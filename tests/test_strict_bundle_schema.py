@@ -8,7 +8,7 @@ and validation of optional metadata values using isolated synthetic fixtures.
 import numpy as np
 import pytest
 
-from model_artifact import (
+from backend.model_artifact import (
     ArtifactValidationError,
     OPTIONAL_BUNDLE_KEYS,
     REQUIRED_BUNDLE_KEYS,

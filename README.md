@@ -6,28 +6,32 @@ An end-to-end Machine Learning web application that predicts a student's academi
 
 ```
 student-performance-prediction/
-├── app.py                      # Flask application factory (create_app) & V2 inference
-├── train_model.py              # V2 training pipeline (train_candidate / persist_v2_model)
-├── model_artifact.py           # V2 schema, manifest, atomic persistence & activation
-├── generate_data.py            # Generates the synthetic training dataset
-├── requirements.txt            # Python dependencies
-├── README.md                   # This file
-├── docs/                       # PRD, Architecture, Schema, Decisions, Model Card, Tasks, Changelog
+├── backend/
+│   ├── __init__.py             # Backend package marker
+│   ├── app.py                  # Flask application factory (create_app) & V2 inference
+│   ├── train_model.py          # V2 training pipeline (train_candidate / persist_v2_model)
+│   └── model_artifact.py       # V2 schema, manifest, atomic persistence & activation
+├── frontend/
+│   ├── templates/
+│   │   ├── base.html           # Base layout (Bootstrap 5)
+│   │   ├── index.html          # Single student prediction form
+│   │   ├── result.html         # Prediction result page
+│   │   ├── batch.html          # Batch CSV upload & results table
+│   │   └── dashboard.html      # Analytics dashboard (Chart.js)
+│   └── static/
+│       └── css/style.css       # Custom styles
+├── scripts/
+│   └── generate_data.py        # Generates the synthetic training dataset
 ├── data/
 │   └── student_data.csv        # Synthetic training dataset (3,000 records)
 ├── model/
 │   ├── model.joblib            # Legacy V1 artifact (preserved untouched)
 │   └── v2/                     # V2 generation root (CURRENT -> 20261208T183906Z-04c93455-870c5601)
 ├── tests/                      # Automated pytest suite
-├── templates/
-│   ├── base.html               # Base layout (Bootstrap 5)
-│   ├── index.html              # Single student prediction form
-│   ├── result.html             # Prediction result page
-│   ├── batch.html              # Batch CSV upload & results table
-│   └── dashboard.html          # Analytics dashboard (Chart.js)
-└── static/
-    ├── css/style.css           # Custom styles
-    └── (js is inline in templates)
+├── docs/                       # PRD, Architecture, Schema, Decisions, Model Card, Tasks, Changelog
+├── pyproject.toml              # Pytest configuration
+├── requirements.txt            # Python dependencies
+└── README.md                   # This file
 ```
 
 ## Features & Architecture
@@ -82,7 +86,7 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure environment variables
-`app.py` does **not** automatically load `.env` files; `FLASK_SECRET_KEY` must be set in the process environment before calling `create_app()` (or running `python app.py`).
+`backend/app.py` does **not** automatically load `.env` files; `FLASK_SECRET_KEY` must be set in the process environment before calling `create_app()` (or running `python -m backend.app`).
 
 For example, in PowerShell:
 ```powershell
@@ -93,19 +97,19 @@ $env:FLASK_SECRET_KEY = "<your-own-random-secret>"
 ### 3. Candidate training vs. V2 persistence
 ```bash
 # Default: candidate training only (does NOT persist any artifact)
-python train_model.py
-python train_model.py --mode candidate
+python -m backend.train_model
+python -m backend.train_model --mode candidate
 
 # Explicit persistence: writes a new V2 generation under model/v2/generations/
 # (never overwrites legacy model/model.joblib)
-python train_model.py --mode persist
+python -m backend.train_model --mode persist
 ```
 Candidate training (`train_candidate()`), V2 persistence (`persist_v2_model()`), and activation (`activate_artifact_generation()`) are separate steps.
 
 ### 4. Run the web app locally (requires `FLASK_SECRET_KEY` and active `model/v2/CURRENT`)
 `create_app()` loads V2 artifacts only and **fails closed** (`ArtifactValidationError`) if `model/v2/CURRENT` is missing or invalid (there is no V1 fallback or automatic recovery). With `model/v2/CURRENT` now pointing to `20261208T183906Z-04c93455-870c5601` and `FLASK_SECRET_KEY` set in the process environment:
 ```bash
-python app.py
+python -m backend.app
 ```
 Then open: **http://127.0.0.1:5000/** (`debug=False`, local `127.0.0.1` prototype only — not a production deployment).
 
@@ -146,4 +150,4 @@ Categorical columns accept `Yes` or `No`. Maximum 500 rows per file.
 
 - Predictions are stored in-memory per app instance (`app.extensions["model_state"]["predictions_store"]`); restarting the app clears the dashboard history.
 - No authentication/OAuth is implemented (out of scope per PRD).
-- `generate_data.py` generates synthetic data only; `train_model.py` defaults to non-persisting candidate mode.
+- `scripts/generate_data.py` (`python scripts/generate_data.py`) generates synthetic data only; `backend/train_model.py` defaults to non-persisting candidate mode.

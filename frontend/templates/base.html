@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Performance Prediction{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="app-shell">
+        <aside id="appSidebar" class="app-sidebar" aria-label="Primary navigation">
+            <a class="sidebar-brand" href="{{ url_for('index') }}">
+                <span class="sidebar-brand-icon" aria-hidden="true">
+                    <i class="fas fa-graduation-cap"></i>
+                </span>
+                <span>
+                    <span class="d-block sidebar-brand-title">Student Analytics</span>
+                    <span class="d-block sidebar-brand-subtitle">Performance Predictor</span>
+                </span>
+            </a>
+
+            <nav class="sidebar-nav" aria-label="Workspace navigation">
+                <div class="sidebar-section-label">Prediction Workspace</div>
+                <a class="sidebar-link {% if request.endpoint in ('index', 'predict') %}active{% endif %}"
+                   href="{{ url_for('index') }}"
+                   {% if request.endpoint in ('index', 'predict') %}aria-current="page"{% endif %}>
+                    <i class="fas fa-user" aria-hidden="true"></i>
+                    <span>Single Prediction</span>
+                </a>
+                <a class="sidebar-link {% if request.endpoint in ('batch', 'batch_predict') %}active{% endif %}"
+                   href="{{ url_for('batch') }}"
+                   {% if request.endpoint in ('batch', 'batch_predict') %}aria-current="page"{% endif %}>
+                    <i class="fas fa-table" aria-hidden="true"></i>
+                    <span>Batch CSV Upload</span>
+                </a>
+                <a class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+                   href="{{ url_for('dashboard') }}"
+                   {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>
+                    <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                    <span>Dashboard</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div>V2 Regression Pipeline</div>
+                <div class="mt-1">Advisory prototype &middot; Local only</div>
+            </div>
+        </aside>
+
+        <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+        <div class="app-main-wrapper">
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button"
+                            id="sidebarToggle"
+                            class="sidebar-toggle-btn"
+                            aria-label="Toggle navigation menu"
+                            aria-controls="appSidebar"
+                            aria-expanded="false">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <h1 class="topbar-page-title">
+                        {% if request.endpoint == 'index' %}Single Student Prediction
+                        {% elif request.endpoint == 'predict' %}Prediction Result
+                        {% elif request.endpoint in ('batch', 'batch_predict') %}Batch CSV Prediction
+                        {% elif request.endpoint == 'dashboard' %}Analytics Dashboard
+                        {% else %}Student Performance Predictor{% endif %}
+                    </h1>
+                </div>
+                <span class="prototype-pill" title="Trained on synthetic data only; not validated for production educational decisions">
+                    <i class="fas fa-flask" aria-hidden="true"></i>
+                    <span>Synthetic Data Prototype</span>
+                </span>
+            </header>
+
+            <main id="main-content" class="app-content" tabindex="-1">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                Student Performance Prediction System &middot; Regression-only V2 Prototype (FD-01 / FD-05)
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    (function () {
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        if (!sidebar || !backdrop || !toggleBtn) return;
+
+        function setOpen(isOpen) {
+            sidebar.classList.toggle('open', isOpen);
+            backdrop.classList.toggle('show', isOpen);
+            toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        toggleBtn.addEventListener('click', function () {
+            setOpen(!sidebar.classList.contains('open'));
+        });
+
+        backdrop.addEventListener('click', function () {
+            setOpen(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                setOpen(false);
+                toggleBtn.focus();
+            }
+        });
+
+        sidebar.querySelectorAll('a.sidebar-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.innerWidth < 992) {
+                    setOpen(false);
+                }
+            });
+        });
+    })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

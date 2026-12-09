@@ -16,15 +16,15 @@ import pytest
 from sklearn.base import BaseEstimator
 from sklearn.pipeline import Pipeline
 
-from model_artifact import (
+from backend.model_artifact import (
     ArtifactValidationError,
     build_dataset_provenance,
     build_v2_bundle,
     load_artifact_generation,
     validate_manifest,
 )
-import train_model
-from train_model import (
+from backend import train_model
+from backend.train_model import (
     CATEGORICAL_FEATURES,
     DEFAULT_V2_ARTIFACT_ROOT,
     LEGACY_V1_MODEL_PATH,
@@ -111,7 +111,7 @@ def test_import_train_model_does_not_train_or_write():
     before_hash = hashlib.sha256(LEGACY_V1_MODEL_PATH.read_bytes()).hexdigest()
     before_v2 = _snapshot_tree(DEFAULT_V2_ARTIFACT_ROOT)
     proc = subprocess.run(
-        [sys.executable, "-c", "import train_model"],
+        [sys.executable, "-c", "from backend import train_model"],
         capture_output=True,
         text=True,
         check=True,
@@ -123,7 +123,7 @@ def test_import_train_model_does_not_train_or_write():
 
 def test_persist_v2_model_uses_default_v2_root_and_never_v1(tmp_path):
     """2, 3. Default destination is DEFAULT_V2_ARTIFACT_ROOT; V1 legacy path is rejected."""
-    assert DEFAULT_V2_ARTIFACT_ROOT == Path(train_model.__file__).resolve().parent / "model" / "v2"
+    assert DEFAULT_V2_ARTIFACT_ROOT == Path(train_model.__file__).resolve().parent.parent / "model" / "v2"
     assert DEFAULT_V2_ARTIFACT_ROOT != LEGACY_V1_MODEL_PATH
 
     before_v2 = _snapshot_tree(DEFAULT_V2_ARTIFACT_ROOT)

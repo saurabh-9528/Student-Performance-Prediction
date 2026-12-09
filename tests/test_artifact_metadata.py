@@ -14,8 +14,8 @@ import pytest
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import Pipeline
 
-import train_model
-from model_artifact import (
+from backend import train_model
+from backend.model_artifact import (
     ArtifactValidationError,
     DEFAULT_RISK_THRESHOLDS,
     ENVIRONMENT_KEYS,

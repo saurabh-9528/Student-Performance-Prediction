@@ -5,7 +5,7 @@ Uses temporary in-memory objects only; never reads or modifies model/model.jobli
 
 import pytest
 
-from model_artifact import (
+from backend.model_artifact import (
     ArtifactValidationError,
     DEFAULT_RISK_THRESHOLDS,
     LEGACY_SCHEMA_VERSION,

@@ -33,8 +33,8 @@ The system provides:
 | FR-02 | Batch CSV prediction | Instructor uploads a CSV; system validates required columns, caps at 500 rows, returns predictions for each row, and isolates invalid rows as `"Error"` without adding them to prediction history |
 | FR-03 | Batch CSV export | Predictions from a batch run can be downloaded as a CSV file |
 | FR-04 | Analytics dashboard | Dashboard displays total predictions, average score, at-risk count, high-performer count, score distribution histogram, risk breakdown doughnut, and attendance-vs-score scatter plot |
-| FR-05 | Model training | `train_model.py` loads `data/student_data.csv`, preprocesses features, trains `RandomForestRegressor` to predict `Final Score`, evaluates on held-out test set per FD-02 evaluation framework, and persists V2 generations to `model/v2/` via `persist_v2_model()` (with `train_candidate()` for non-persisting runs and `_guard_against_legacy_v1_overwrite()` protecting `model/model.joblib`) |
-| FR-06 | Synthetic data generation | `generate_data.py` creates a labeled `data/student_data.csv` matching the schema for development/demo |
+| FR-05 | Model training | `backend/train_model.py` loads `data/student_data.csv`, preprocesses features, trains `RandomForestRegressor` to predict `Final Score`, evaluates on held-out test set per FD-02 evaluation framework, and persists V2 generations to `model/v2/` via `persist_v2_model()` (with `train_candidate()` for non-persisting runs and `_guard_against_legacy_v1_overwrite()` protecting `model/model.joblib`) |
+| FR-06 | Synthetic data generation | `scripts/generate_data.py` creates a labeled `data/student_data.csv` matching the schema for development/demo |
 
 ## 5. Non-Functional Requirements
 

@@ -16,10 +16,10 @@ from unittest.mock import patch
 import joblib
 import pytest
 
-import app as app_module
-from app import DEFAULT_V2_ARTIFACT_ROOT, create_app
-import model_artifact
-from model_artifact import (
+from backend import app as app_module
+from backend.app import DEFAULT_V2_ARTIFACT_ROOT, create_app
+from backend import model_artifact
+from backend.model_artifact import (
     ArtifactValidationError,
     CURRENT_POINTER_FILENAME,
     GENERATIONS_DIRNAME,
@@ -107,7 +107,7 @@ def test_importing_app_does_not_load_model_or_require_secret_key():
     """Importing app.py succeeds without FLASK_SECRET_KEY or model/v2/."""
     env = {k: v for k, v in os.environ.items() if k != "FLASK_SECRET_KEY"}
     proc = subprocess.run(
-        [sys.executable, "-c", "import app; assert hasattr(app, 'create_app')"],
+        [sys.executable, "-c", "from backend import app; assert hasattr(app, 'create_app')"],
         env=env,
         capture_output=True,
         text=True,
@@ -150,7 +150,7 @@ def test_missing_secret_key_fails_safely(tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 def test_create_app_calls_load_artifact_generation_and_default_root(tmp_path):
     """create_app() calls load_artifact_generation() with configured root; default is model/v2."""
-    assert DEFAULT_V2_ARTIFACT_ROOT == Path(app_module.__file__).resolve().parent / "model" / "v2"
+    assert DEFAULT_V2_ARTIFACT_ROOT == Path(app_module.__file__).resolve().parent.parent / "model" / "v2"
     _persist_fixture(tmp_path, "gen-1")
 
     with patch.object(

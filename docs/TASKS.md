@@ -139,7 +139,7 @@
 ---
 
 ## Notes
-- Do not modify `app.py`, `generate_data.py`, `data/student_data.csv`, `model/model.joblib`, templates, or CSS without explicit discussion.
+- Do not modify `backend/app.py`, `scripts/generate_data.py`, `data/student_data.csv`, `model/model.joblib`, `frontend/templates/`, or `frontend/static/css/` without explicit discussion.
 - Documentation-only changes are permitted at any time.
 - When code changes, update affected `docs/` files before or immediately after (see `docs/CLAUDE.md` rule c).
 - Mark each item `[x]` only when the work is done and verified.

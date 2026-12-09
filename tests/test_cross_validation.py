@@ -15,8 +15,8 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import KFold, StratifiedKFold
 from sklearn.pipeline import Pipeline
 
-import train_model
-from train_model import (
+from backend import train_model
+from backend.train_model import (
     CATEGORICAL_FEATURES,
     NUMERIC_FEATURES,
     TARGET_REGRESSOR,
